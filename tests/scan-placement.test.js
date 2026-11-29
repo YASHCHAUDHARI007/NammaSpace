@@ -20,7 +20,26 @@ test('scan ↔ plan transform round-trips for any rotation', () => {
   assert.ok(close([r.minX, r.maxX, r.minY, r.maxY], [-1, 0, 0, 2]));
 });
 
-test('classroom scan is placed in room 504 and its whole footprint fits the room', () => {
+const classroomLive = Boolean(scanPlacementForScene('nammaspace-classroom'));
+
+test('room 504 has exactly one 3D scan placed on the floor', () => {
+  assert.equal(FLOOR_1_SCANS.filter((s) => s.roomId === 'room-504').length, 1);
+  assert.equal(planPositionFromScan('not-a-scene', 0, 0), null);
+});
+
+test('each live room reconstruction: spawn lands in its room and its door is reachable from the lobby', () => {
+  const nav = getFloor1Navigator();
+  for (const placement of FLOOR_1_SCANS.filter((s) => s.sceneId.startsWith('floor1-'))) {
+    const { spawn } = placement.scene;
+    const p = planPositionFromScan(placement.sceneId, spawn.position[0], spawn.position[2]);
+    assert.equal(FLOOR_1.regionAt(nav.snapToWalkable(p)).id, placement.roomId, `${placement.sceneId} spawn outside its room`);
+    const door = nav.pois.find((q) => q.kind === 'scan' && q.scan.sceneId === placement.sceneId && q.scan.poiId === 'poi-door');
+    assert.ok(door, `${placement.sceneId} door not a destination`);
+    assert.ok(nav.route(nav.defaultStart, door), `no route to ${placement.sceneId} door`);
+  }
+});
+
+test('classroom scan is placed in room 504 and its whole footprint fits the room', { skip: !classroomLive && 'replaced by the 29 Nov 504 reconstruction' }, () => {
   const placement = scanPlacementForScene('nammaspace-classroom');
   assert.ok(placement);
   const room = FLOOR_1.rooms.find((r) => r.id === placement.roomId);
@@ -30,12 +49,12 @@ test('classroom scan is placed in room 504 and its whole footprint fits the room
   for (const corner of [[footprint.minX, footprint.minY], [footprint.maxX, footprint.maxY]]) {
     assert.ok(pointInRect(corner, room.rect), `scan corner ${corner} outside room 504`);
   }
-  assert.equal(FLOOR_1_SCANS.length, 1);
+  assert.equal(FLOOR_1_SCANS.filter((s) => s.roomId === 'room-504').length, 1);
 });
 
-test('places marked in the scan are floor destinations reachable from the lobby', () => {
+test('places marked in the scan are floor destinations reachable from the lobby', { skip: !classroomLive && 'replaced by the 29 Nov 504 reconstruction' }, () => {
   const nav = getFloor1Navigator();
-  const scanPois = nav.pois.filter((p) => p.kind === 'scan');
+  const scanPois = nav.pois.filter((p) => p.kind === 'scan' && p.scan.sceneId === 'nammaspace-classroom');
   assert.equal(scanPois.length, SCENES['nammaspace-classroom'].pois.length);
   for (const poi of scanPois) {
     assert.equal(poi.roomId, 'room-504');
@@ -47,7 +66,7 @@ test('places marked in the scan are floor destinations reachable from the lobby'
   assert.equal(nav.search('stage')[0].poi.scan.poiId, 'poi-stage');
 });
 
-test('scan desks block the floor grid; the 3D camera maps to a walkable plan spot', () => {
+test('scan desks block the floor grid; the 3D camera maps to a walkable plan spot', { skip: !classroomLive && 'replaced by the 29 Nov 504 reconstruction' }, () => {
   const nav = getFloor1Navigator();
   const desk = planPositionFromScan('nammaspace-classroom', -1.6, 0);
   assert.equal(nav.isWalkable(desk), false);

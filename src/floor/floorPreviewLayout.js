@@ -8,7 +8,8 @@
  * Pure data (no Three.js) so it can be tested in Node. World frame = plan frame:
  *   world x = plan x (east), world z = plan y (south), y up, floor at 0.
  */
-import { FLOOR_1, FLOOR_1_SCANS } from './floor1.js';
+import { FLOOR_1, FLOOR_1_ANNOTATIONS, FLOOR_1_SCANS } from './floor1.js';
+import { FLOOR_1_ROOM_SCENES_LIVE } from '../config/floor1Scenes.js';
 import { planToScan, scanBoxToPlanRect } from './scanPlacement.js';
 
 export const CEILING_HEIGHT = 2.85;
@@ -251,6 +252,12 @@ export function buildFloorPreviewLayout(model = FLOOR_1, scans = FLOOR_1_SCANS) 
     scannedRooms,
     lights,
     colliders,
-    embeddedScans: scans.map((s) => ({ sceneId: s.sceneId, roomId: s.roomId, origin: s.origin, rotationDeg: s.rotationDeg }))
+    embeddedScans: [
+      ...scans.map((s) => ({ sceneId: s.sceneId, roomId: s.roomId, origin: s.origin, rotationDeg: s.rotationDeg })),
+      // The corridor scan is not a room; it is embedded whenever its asset is live.
+      ...[FLOOR_1_ANNOTATIONS.corridorScan]
+        .filter((c) => c && FLOOR_1_ROOM_SCENES_LIVE.has(c.sceneId))
+        .map((c) => ({ sceneId: c.sceneId, roomId: 'corridor', origin: c.origin, rotationDeg: c.rotationDeg }))
+    ]
   };
 }

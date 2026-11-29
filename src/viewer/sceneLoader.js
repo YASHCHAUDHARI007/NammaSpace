@@ -5,6 +5,7 @@ import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 import { CollisionSystem } from './collision.js';
 import { DEFAULT_STANDING_HEIGHT, PLAYER_RADIUS } from '../config/scenes.js';
 import { CLASSROOM_SCENE } from '../config/classroomScene.js';
+import { FLOOR_1_ROOM_SCENES } from '../config/floor1Scenes.js';
 import { buildFloorPreview } from './buildFloorPreview.js';
 import {
   buildProceduralDemoRoom,
@@ -151,7 +152,10 @@ async function loadProceduralDemoScene(sceneConfig) {
 }
 
 // Real scans that the floor model can embed in their rooms.
-const EMBEDDABLE_SCANS = { [CLASSROOM_SCENE.id]: CLASSROOM_SCENE };
+const EMBEDDABLE_SCANS = {
+  [CLASSROOM_SCENE.id]: CLASSROOM_SCENE,
+  ...Object.fromEntries(FLOOR_1_ROOM_SCENES.map((s) => [s.id, s]))
+};
 
 /**
  * Mode 4: Temporary whole-floor model generated from the floor plan, with real room scans

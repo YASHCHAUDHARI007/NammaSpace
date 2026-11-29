@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FLOOR_1 } from '../src/floor/floor1.js';
+import { FLOOR_1_SCANS } from '../src/floor/floor1.js';
 import { buildFloorPreviewLayout, furnishClassroom, roomFrame } from '../src/floor/floorPreviewLayout.js';
 import { FLOOR_PREVIEW_SCENE } from '../src/config/floorPreviewScene.js';
 import { CollisionSystem } from '../src/viewer/collision.js';
@@ -11,8 +12,10 @@ const pointIn = ([x, y], r) => x >= r.minX && x <= r.maxX && y >= r.minY && y <=
 
 test('floor model furnishes every unscanned room and leaves 504 to its real scan', () => {
   const furnished = layout.classrooms.map((c) => c.roomId).sort();
-  assert.deepEqual(furnished, ['room-401', 'room-402', 'room-503', 'room-505']);
-  assert.deepEqual(layout.scannedRooms.map((r) => r.roomId), ['room-504']);
+  const scanned = FLOOR_1_SCANS.map((s) => s.roomId);
+  assert.ok(scanned.includes('room-504'));
+  assert.deepEqual(furnished, ['room-501', 'room-502', 'room-503', 'room-505'].filter((id) => !scanned.includes(id)));
+  assert.deepEqual(layout.scannedRooms.map((r) => r.roomId), scanned);
   for (const c of layout.classrooms) {
     const room = FLOOR_1.rooms.find((r) => r.id === c.roomId);
     assert.ok(c.desks.length >= 8, `${c.roomId} has only ${c.desks.length} desks`);
@@ -49,5 +52,5 @@ test('floor model scene validates and is labelled a temporary preview', () => {
   assert.doesNotThrow(() => validateSceneConfig(FLOOR_PREVIEW_SCENE));
   assert.equal(FLOOR_PREVIEW_SCENE.isReconstructed, false);
   assert.equal(FLOOR_PREVIEW_SCENE.isPreview, true);
-  assert.equal(furnishClassroom(FLOOR_1.rooms[0], FLOOR_1.doors[0]).roomId, 'room-401');
+  assert.equal(furnishClassroom(FLOOR_1.rooms[0], FLOOR_1.doors[0]).roomId, 'room-501');
 });

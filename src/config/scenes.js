@@ -15,11 +15,13 @@
 
 import { CLASSROOM_SCENE, DEFAULT_STANDING_HEIGHT, PLAYER_RADIUS } from './classroomScene.js';
 import { FLOOR_PREVIEW_SCENE } from './floorPreviewScene.js';
+import { liveFloor1Scenes } from './floor1Scenes.js';
 
 export { DEFAULT_STANDING_HEIGHT, PLAYER_RADIUS };
 
 export const SCENES = {
   [CLASSROOM_SCENE.id]: CLASSROOM_SCENE,
+  ...Object.fromEntries(liveFloor1Scenes().map((s) => [s.id, s])),
   [FLOOR_PREVIEW_SCENE.id]: FLOOR_PREVIEW_SCENE
 };
 

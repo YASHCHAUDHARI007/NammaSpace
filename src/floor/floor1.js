@@ -13,7 +13,12 @@ import { FloorNavigator } from './floorNavigator.js';
 import { buildScanPois, scanBoxToPlanRect, scanToPlan } from './scanPlacement.js';
 import { CLASSROOM_SCENE } from '../config/classroomScene.js';
 
-const SCANNED_SCENES = { [CLASSROOM_SCENE.id]: CLASSROOM_SCENE };
+import { FLOOR_1_ROOM_SCENES, FLOOR_1_ROOM_SCENES_LIVE } from '../config/floor1Scenes.js';
+
+const SCANNED_SCENES = {
+  [CLASSROOM_SCENE.id]: CLASSROOM_SCENE,
+  ...Object.fromEntries(FLOOR_1_ROOM_SCENES.map((s) => [s.id, s]))
+};
 
 export const FLOOR_1_ANNOTATIONS = {
   name: 'Namma Space — Floor 1',
@@ -52,8 +57,8 @@ export const FLOOR_1_ANNOTATIONS = {
     }
   ],
   rooms: {
-    '401': { aliases: ['four zero one', 'r401'], category: 'Room' },
-    '402': { aliases: ['four zero two', 'r402'], category: 'Room' },
+    '501': { aliases: ['five zero one', 'r501', '401'], category: 'Room' },
+    '502': { aliases: ['five zero two', 'r502', '402'], category: 'Room' },
     '503': { aliases: ['five zero three', 'r503'], category: 'Room' },
     '504': { name: 'Classroom 504', aliases: ['five zero four', 'r504', 'classroom', 'class room', 'lecture room'], category: 'Classroom' },
     '505': { aliases: ['five zero five', 'r505', 'long hall'], category: 'Room' }
@@ -120,15 +125,30 @@ export const FLOOR_1_ANNOTATIONS = {
       rotationDeg: 180,
       // Scan colliders that also block walking on the plan (desk blocks). The stage and tiers are
       // full-width steps people can still stand on, so they stay walkable.
-      obstacleIds: ['desks-left', 'desks-right']
-    }
-  ]
+      obstacleIds: ['desks-left', 'desks-right'],
+      published: !FLOOR_1_ROOM_SCENES_LIVE.has('floor1-504')
+    },
+    // 29 Nov reconstructions. Each scene's frame is its LiDAR room scan; the placement comes from
+    // the door the LiDAR sees (floor visible through the doorway) matched to the plan's door.
+    // Measured LiDAR doors: 504 west wall 2.1 m from the south end (plan 1.9 m); 503 south wall
+    // 2.1 m from the west end (plan 2.35 m); 505 mid long wall; 501 east wall 2.4 m from the south
+    // end (plan 2.15 m). The sketch draws 505 20 m wide; the LiDAR measures 14.4 m.
+    { sceneId: 'floor1-504', roomNumber: '504', label: 'Room 504', origin: [21.28, 14.8], rotationDeg: 0 },
+    { sceneId: 'floor1-505', roomNumber: '505', label: 'Room 505', origin: [16.24, 25.37], rotationDeg: 270 },
+    { sceneId: 'floor1-503', roomNumber: '503', label: 'Room 503', origin: [10.38, -29.22], rotationDeg: 0 },
+    { sceneId: 'floor1-501', roomNumber: '501', label: 'Room 501', origin: [9.69, 12.03], rotationDeg: 270 },
+    // Not captured: 501's reconstruction moved one room north (same layout, door near the south end).
+    { sceneId: 'floor1-502', roomNumber: '502', label: 'Room 502 (approx., copy of 501)', origin: [9.69, -7.83], rotationDeg: 270 }
+  ].map((s) => ({ published: FLOOR_1_ROOM_SCENES_LIVE.has(s.sceneId), ...s })),
+  // Corridor scan (not a room): LiDAR x runs south along the corridor, z west→east is −plan x.
+  corridorScan: { sceneId: 'floor1-corridor', label: 'Main Corridor', origin: [14.9, -1.42], rotationDeg: 90 }
 };
 
 export const FLOOR_1 = buildFloorModel(FLOOR_1_SKETCH, FLOOR_1_ANNOTATIONS);
 
 /** Scan placements resolved against the floor model (room id attached). */
 export const FLOOR_1_SCANS = FLOOR_1_ANNOTATIONS.scans
+  .filter((placement) => placement.published)
   .map((placement) => {
     const room = FLOOR_1.rooms.find((r) => r.number === placement.roomNumber);
     const scene = SCANNED_SCENES[placement.sceneId];
