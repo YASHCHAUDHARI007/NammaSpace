@@ -10,7 +10,8 @@
  */
 import { FLOOR_1, FLOOR_1_ANNOTATIONS, FLOOR_1_SCANS } from './floor1.js';
 import { FLOOR_1_ROOM_SCENES_LIVE } from '../config/floor1Scenes.js';
-import { planToScan, scanBoxToPlanRect } from './scanPlacement.js';
+import { planToScan, scanBoxToPlanRect, scanToPlan } from './scanPlacement.js';
+import { FLOOR_1_LIDAR_OBSTACLES } from '../config/floor1Obstacles.js';
 
 export const CEILING_HEIGHT = 2.85;
 export const WALL_THICKNESS = 0.14;
@@ -215,6 +216,32 @@ function scanCollidersOnFloor(placement, door) {
   });
 }
 
+/**
+ * Desks, chairs and tables measured by the room's LiDAR scan, as plan-space colliders. Clear of the
+ * door and of the spots the viewer sends you to (spawn, POI waypoints), and kept inside the room.
+ */
+function lidarObstaclesOnFloor(placement, room, door) {
+  const scene = placement.scene;
+  const rects = FLOOR_1_LIDAR_OBSTACLES[scene.isApproximateCopyOf || scene.id] || [];
+  const keepClear = [
+    ...(door ? [{ p: door.center, r: 1.5 }] : []),
+    { p: scanToPlan(placement, [scene.spawn.position[0], scene.spawn.position[2]]), r: 1.0 },
+    ...(scene.pois || []).filter((q) => q.waypoint).map((q) => ({ p: scanToPlan(placement, q.waypoint), r: 1.0 }))
+  ];
+  const inner = { minX: room.rect.minX + 0.15, maxX: room.rect.maxX - 0.15, minY: room.rect.minY + 0.15, maxY: room.rect.maxY - 0.15 };
+  return rects
+    .map(([minX, maxX, minZ, maxZ], i) => ({ i, rect: scanBoxToPlanRect(placement, { minX, maxX, minZ, maxZ }) }))
+    .filter(({ rect }) => rect.minX > inner.minX && rect.maxX < inner.maxX && rect.minY > inner.minY && rect.maxY < inner.maxY)
+    .filter(({ rect }) =>
+      keepClear.every(({ p, r }) => {
+        const dx = Math.max(rect.minX - p[0], 0, p[0] - rect.maxX);
+        const dy = Math.max(rect.minY - p[1], 0, p[1] - rect.maxY);
+        return Math.hypot(dx, dy) > r;
+      })
+    )
+    .map(({ i, rect }) => ({ id: `lidar-${placement.sceneId}-${i}`, label: 'Furniture (LiDAR)', rect, minY: 0, maxY: 1.0 }));
+}
+
 export function buildFloorPreviewLayout(model = FLOOR_1, scans = FLOOR_1_SCANS) {
   const scannedRoomIds = new Set(scans.map((s) => s.roomId));
   const doorOf = (roomId) => model.doors.find((d) => d.roomId === roomId) || null;
@@ -232,7 +259,8 @@ export function buildFloorPreviewLayout(model = FLOOR_1, scans = FLOOR_1_SCANS) 
     ...walls.map((w) => ({ id: w.id, label: 'Wall', rect: wallRect(w) })),
     ...model.blocks.map((b) => ({ id: b.id, label: b.kind === 'lift' ? 'Lift' : 'Staircase', rect: b.rect })),
     ...classrooms.flatMap((c) => c.colliders),
-    ...scans.flatMap((s) => scanCollidersOnFloor(s, doorOf(s.roomId)))
+    ...scans.flatMap((s) => scanCollidersOnFloor(s, doorOf(s.roomId))),
+    ...scans.flatMap((s) => lidarObstaclesOnFloor(s, model.rooms.find((r) => r.id === s.roomId), doorOf(s.roomId)))
   ].map(toCollider);
 
   const corridorRects = model.zones.filter((z) => z.walkable).map((z) => rectOf(z.polygon));

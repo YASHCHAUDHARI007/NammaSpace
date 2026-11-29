@@ -15,7 +15,12 @@ const H = DEFAULT_STANDING_HEIGHT;
 const capture = (rooms) =>
   `iPhone 4K HDR video of ${rooms} (tone-mapped to SDR, sharpest frame per 0.5 s) + Polycam LiDAR room scan`;
 const pipeline =
-  'COLMAP 3.12 SIFT features + pycolmap 4.2 global SfM → registered to the LiDAR scan → gsplat MCMC (anti-aliased, bilateral-grid exposure correction)';
+  'COLMAP 3.12 SIFT features + pycolmap 4.2 SfM → registered to the LiDAR scan → gsplat MCMC (anti-aliased, bilateral-grid exposure correction)';
+// Spaces trained straight from the LiDAR capture: its photos come with ARKit camera poses in the
+// LiDAR frame, so the splat needs no feature matching and no registration step.
+const kfCapture = (what) => `Polycam LiDAR capture of ${what}: ${'keyframe photos with ARKit camera poses, depth and confidence maps'}`;
+const kfPipeline =
+  'LiDAR keyframe photos + ARKit camera poses (LiDAR frame, metric) → gsplat MCMC initialised from the LiDAR point cloud (anti-aliased, bilateral-grid exposure correction)';
 
 /** Point 1 m inside the room from a door on its wall (the nearest wall of the bounds). */
 function inward([x, z], b) {
@@ -23,21 +28,21 @@ function inward([x, z], b) {
   return [Number((x + d[0]).toFixed(2)), Number((z + d[1]).toFixed(2))];
 }
 
-function room({ id, number, name, size, bounds, spawn, door, description, extra = {} }) {
+function room({ id, number, name, size, bounds, spawn, door, description, lidarTrained = false, extra = {} }) {
   return {
     id,
     name,
     shortLabel: name,
     mode: 'splat',
     sceneType: 'Gaussian splat',
-    reconstructionStatus: pipeline,
+    reconstructionStatus: lidarTrained ? kfPipeline : pipeline,
     isReconstructed: true,
     assetUrl: `/scenes/floor1-${number}.ksplat`,
     sphericalHarmonicsDegree: 1,
     dimensionsLabel: size,
     description,
     calibration: {
-      captureSource: capture(`Room ${number}`),
+      captureSource: lidarTrained ? kfCapture(`Room ${number}`) : capture(`Room ${number}`),
       originDescription: 'Centre of the LiDAR room footprint at floor level; axes from the room scan.',
       upAxis: 'Y',
       metersPerAssetUnit: 1,
@@ -97,12 +102,9 @@ export const ROOM_503_SCENE = room({
   bounds: { minX: -5.11, maxX: 4.92, minZ: -4.25, maxZ: 4.3, ceilingY: 2.85 },
   spawn: { position: [-2.97, H, 3.2], yaw: 0, pitch: -0.08 },
   door: [-2.97, 4.3],
-  description:
-    'Open room with loose seating, projector screen and a blue acoustic wall at the far end. The video walks one aisle from the door, so the far corners are rough.'
+  lidarTrained: true,
+  description: 'Open room with loose seating, projector screen and a blue acoustic wall at the far end.'
 });
-// 503's video model is too narrow for wall-overlap registration. It was placed by pinning its blue
-// panel wall onto the LiDAR's far wall, with scale from camera height (floor and ceiling agree, 0.65–0.69).
-ROOM_503_SCENE.reconstructionStatus = `${pipeline} — placement pinned to the blue far wall (approximate, ±0.5 m)`;
 
 export const ROOM_501_SCENE = room({
   id: 'floor1-501',
@@ -112,6 +114,7 @@ export const ROOM_501_SCENE = room({
   bounds: { minX: -9.8, maxX: 9.79, minZ: -4.35, maxZ: 4.38, ceilingY: 3.42 },
   spawn: { position: [-7.41, H, 3.3], yaw: 0, pitch: -0.08 },
   door: [-7.41, 4.38],
+  lidarTrained: true,
   description: 'Long room with two aisles; main door near the south end of the corridor wall.'
 });
 
@@ -125,6 +128,7 @@ export const ROOM_502_SCENE = {
     bounds: ROOM_501_SCENE.roomBounds,
     spawn: ROOM_501_SCENE.spawn,
     door: [-7.41, 4.38],
+    lidarTrained: true,
     description:
       'Approximate: Room 502 was not captured. This is a copy of Room 501, which has the same layout. Furniture and details are 501’s, not 502’s.'
   }),
@@ -139,11 +143,14 @@ export const CORRIDOR_SCENE = room({
   name: 'Main Corridor',
   size: '2.9m × 46m',
   bounds: { minX: -23.5, maxX: 22.8, minZ: -7.6, maxZ: 9.4, ceilingY: 3.5 },
-  spawn: { position: [6.7, H, -0.6], yaw: -Math.PI / 2, pitch: -0.05 },
+  // Corridor start (north end, by the passage to 503), facing south down the corridor (scan +x).
+  spawn: { position: [-19.58, H, -0.45], yaw: -Math.PI / 2, pitch: -0.05 },
   door: [6.7, -2.1],
-  description: 'North–south corridor from the passage to 503, past the lift lobby, to Room 505.'
+  lidarTrained: true,
+  description: 'North–south corridor from the passage to 503, past the lift lobby and stairs, to Room 505.'
 });
-CORRIDOR_SCENE.calibration.captureSource = capture('the corridor');
+CORRIDOR_SCENE.calibration.captureSource = kfCapture('the corridor, lift lobby and passage to 503');
+CORRIDOR_SCENE.pois = [{ ...CORRIDOR_SCENE.pois[0], name: 'Lift lobby', category: 'Common Area', description: 'Lift lobby off the corridor, with the lift and both stair flights.' }];
 
 ROOM_502_SCENE.pois = [{ ...ROOM_501_SCENE.pois[0], name: 'Room 502 door', description: 'Door between Room 502 and the corridor.' }];
 

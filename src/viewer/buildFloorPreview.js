@@ -111,11 +111,16 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
 
   root.add(new THREE.AmbientLight(0xffffff, 0.55));
 
+  // With the corridor scan loaded every space on the floor is a real scan: draw no placeholder
+  // geometry at all (walls stay as invisible colliders), only the room signs at the doors.
+  const realFloor = loadedScanRoomIds.has('corridor');
+  const add = (obj) => (realFloor ? null : root.add(obj));
+
   // Floors: corridor / lobby outline in tile grey, rooms in warm laminate.
-  for (const poly of layout.outlines) root.add(polygonFloor(poly, M.corridorFloor));
+  for (const poly of layout.outlines) add(polygonFloor(poly, M.corridorFloor));
   for (const room of layout.rooms) {
     if (loadedScanRoomIds.has(room.id)) continue;
-    root.add(rectFloor(room.rect, M.roomFloor, 0.002));
+    add(rectFloor(room.rect, M.roomFloor, 0.002));
   }
 
   // Ceiling over everything except rooms showing a real scan (the scan has its own ceiling).
@@ -125,7 +130,7 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     : [rectFloor(b, M.ceiling, 0)];
   for (const part of ceilingParts) {
     part.position.y = CEILING_HEIGHT;
-    root.add(part);
+    add(part);
   }
 
   // Walls (door gaps are already cut in the plan).
@@ -134,7 +139,7 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     const dy = w.b[1] - w.a[1];
     const len = Math.hypot(dx, dy);
     if (len < 0.02) continue;
-    root.add(box(len + WALL_THICKNESS, CEILING_HEIGHT, WALL_THICKNESS, M.wall, (w.a[0] + w.b[0]) / 2, CEILING_HEIGHT / 2, (w.a[1] + w.b[1]) / 2, -Math.atan2(dy, dx)));
+    add(box(len + WALL_THICKNESS, CEILING_HEIGHT, WALL_THICKNESS, M.wall, (w.a[0] + w.b[0]) / 2, CEILING_HEIGHT / 2, (w.a[1] + w.b[1]) / 2, -Math.atan2(dy, dx)));
   }
 
   // Doorways: lintel above the opening, dark frame, and a room sign on the corridor side.
@@ -142,12 +147,12 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     const alongX = d.side === 'N' || d.side === 'S';
     const yaw = alongX ? 0 : Math.PI / 2;
     const [cx, cy] = d.center;
-    root.add(box(d.width + 0.02, CEILING_HEIGHT - DOOR_HEIGHT, WALL_THICKNESS, M.wall, cx, (CEILING_HEIGHT + DOOR_HEIGHT) / 2, cy, yaw));
-    root.add(box(d.width + 0.12, 0.06, WALL_THICKNESS + 0.04, M.frame, cx, DOOR_HEIGHT, cy, yaw));
+    add(box(d.width + 0.02, CEILING_HEIGHT - DOOR_HEIGHT, WALL_THICKNESS, M.wall, cx, (CEILING_HEIGHT + DOOR_HEIGHT) / 2, cy, yaw));
+    add(box(d.width + 0.12, 0.06, WALL_THICKNESS + 0.04, M.frame, cx, DOOR_HEIGHT, cy, yaw));
     for (const s of [-1, 1]) {
       const ox = alongX ? s * (d.width / 2 + 0.03) : 0;
       const oy = alongX ? 0 : s * (d.width / 2 + 0.03);
-      root.add(box(0.06, DOOR_HEIGHT, WALL_THICKNESS + 0.04, M.frame, cx + ox, DOOR_HEIGHT / 2, cy + oy, yaw));
+      add(box(0.06, DOOR_HEIGHT, WALL_THICKNESS + 0.04, M.frame, cx + ox, DOOR_HEIGHT / 2, cy + oy, yaw));
     }
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(0.72, 0.25),
@@ -171,14 +176,14 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     const sd = s.rect.maxY - s.rect.minY;
     const scx = (s.rect.minX + s.rect.maxX) / 2;
     const scy = (s.rect.minY + s.rect.maxY) / 2;
-    root.add(box(sw, s.height, sd, M.stage, scx, s.height / 2, scy));
+    add(box(sw, s.height, sd, M.stage, scx, s.height / 2, scy));
 
     for (const [item, material] of [[c.screen, M.screen], [c.board, M.board]]) {
       const yaw = yawFor(item.facing);
       const y = item.bottom + item.height / 2;
       const [x, z] = item.center;
-      root.add(box(item.width + 0.08, item.height + 0.08, 0.03, M.screenFrame, x + item.facing[0] * 0.02, y, z + item.facing[1] * 0.02, yaw));
-      root.add(box(item.width, item.height, 0.02, material, x + item.facing[0] * 0.045, y, z + item.facing[1] * 0.045, yaw));
+      add(box(item.width + 0.08, item.height + 0.08, 0.03, M.screenFrame, x + item.facing[0] * 0.02, y, z + item.facing[1] * 0.02, yaw));
+      add(box(item.width, item.height, 0.02, material, x + item.facing[0] * 0.045, y, z + item.facing[1] * 0.045, yaw));
     }
 
     for (const d of c.desks) {
@@ -204,7 +209,7 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     instancedBoxes(panels.blue, M.panelBlue, 'PanelsBlue'),
     instancedBoxes(panels.grey, M.panelGrey, 'PanelsGrey'),
     instancedBoxes(panels.pale, M.panelPale, 'PanelsPale')
-  ].forEach((m) => m && root.add(m));
+  ].forEach((m) => m && add(m));
 
   // Ceiling light panels (504 style: white frame, blue centre). None inside a shown scan.
   const inScan = ([x, y]) =>
@@ -212,8 +217,8 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
   const lights = layout.lights.filter((p) => !inScan(p));
   const frames = instancedBoxes(lights.map(([x, z]) => ({ x, y: CEILING_HEIGHT - 0.02, z, sx: 0.62, sy: 0.03, sz: 0.62 })), M.lightFrame, 'CeilingLights');
   const inners = instancedBoxes(lights.map(([x, z]) => ({ x, y: CEILING_HEIGHT - 0.035, z, sx: 0.42, sy: 0.01, sz: 0.42 })), M.lightInner, 'CeilingLightCentres');
-  if (frames) root.add(frames);
-  if (inners) root.add(inners);
+  if (frames) add(frames);
+  if (inners) add(inners);
 
   // Lift and stairs.
   for (const blk of layout.blocks) {
@@ -223,21 +228,21 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     const cx = (r.minX + r.maxX) / 2;
     const cy = (r.minY + r.maxY) / 2;
     if (blk.kind === 'lift') {
-      root.add(box(w, CEILING_HEIGHT, d, M.liftBody, cx, CEILING_HEIGHT / 2, cy));
-      for (const k of [-1, 1]) root.add(box(0.03, 2.05, d * 0.32, M.liftDoor, r.minX - 0.016, 1.03, cy + k * d * 0.165));
+      add(box(w, CEILING_HEIGHT, d, M.liftBody, cx, CEILING_HEIGHT / 2, cy));
+      for (const k of [-1, 1]) add(box(0.03, 2.05, d * 0.32, M.liftDoor, r.minX - 0.016, 1.03, cy + k * d * 0.165));
       continue;
     }
     // Stair flights rise eastward from the lobby; the short block is the landing.
     const isLanding = w < 2;
     if (isLanding) {
-      root.add(box(w, 1.4, d, M.stairs, cx, 0.7, cy));
+      add(box(w, 1.4, d, M.stairs, cx, 0.7, cy));
       continue;
     }
     const steps = 9;
     for (let i = 0; i < steps; i++) {
       const h = (1.4 * (i + 1)) / steps;
       const sx = r.minX + (w / steps) * (i + 0.5);
-      root.add(box(w / steps, h, d, M.stairs, sx, h / 2, cy));
+      add(box(w / steps, h, d, M.stairs, sx, h / 2, cy));
     }
   }
 
