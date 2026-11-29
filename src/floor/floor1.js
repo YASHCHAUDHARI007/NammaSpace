@@ -96,10 +96,19 @@ export const FLOOR_1_ANNOTATIONS = {
       id: 'poi-lobby',
       name: 'Lift Lobby',
       category: 'Common Area',
-      aliases: ['lobby', 'entrance', 'reception', 'start'],
+      aliases: ['lobby', 'reception'],
       description: 'Arrival lobby beside the lift and stairs.',
       position: [18.6, 5.3],
       at: [18.6, 5.3]
+    },
+    {
+      id: 'poi-corridor-start',
+      name: 'Corridor start',
+      category: 'Common Area',
+      aliases: ['start', 'corridor start', 'entrance', 'beginning'],
+      description: 'North end of the main corridor, where the passage to 503 joins. Routes start here.',
+      position: [15.35, -20.6],
+      at: [15.35, -20.6]
     },
     {
       id: 'poi-corridor',
@@ -111,7 +120,7 @@ export const FLOOR_1_ANNOTATIONS = {
       at: [15.4, 10.0]
     }
   ],
-  defaultStartPoiId: 'poi-lobby',
+  defaultStartPoiId: 'poi-corridor-start',
   // 3D scans pinned into rooms. origin = where the scan's (0, 0) sits on the plan; rotationDeg 0
   // would put the scan's −Z (the stage) to the north. The room is 8.7 m × 14.4 m and the scan
   // 8.1 m × 13.7 m, so only 0° or 180° fit. 180°: stage at the south end beside the door (on the

@@ -14,6 +14,8 @@ export const FLOOR_PREVIEW_SCENE_ID = FLOOR_MODEL_SCENE_ID;
 
 const layout = buildFloorPreviewLayout();
 const b = layout.bounds;
+const scanned = new Set(layout.scannedRooms.map((r) => r.roomId));
+const scannedNames = FLOOR_1.rooms.filter((r) => scanned.has(r.id)).map((r) => r.number).join(', ');
 
 const roomPoi = (room) => {
   const door = FLOOR_1.doors.find((d) => d.roomId === room.id);
@@ -26,9 +28,9 @@ const roomPoi = (room) => {
   return {
     id: room.id,
     name: room.name,
-    category: room.id === 'room-504' ? 'Scanned classroom' : 'Classroom (model)',
-    description: room.id === 'room-504'
-      ? 'The real 3D scan of this classroom, placed on the floor.'
+    category: scanned.has(room.id) ? 'Real 3D scan' : 'Classroom (model)',
+    description: scanned.has(room.id)
+      ? 'The real 3D scan of this room, placed on the floor.'
       : `${(room.rect.maxX - room.rect.minX).toFixed(1)} m × ${(room.rect.maxY - room.rect.minY).toFixed(1)} m, laid out like the scanned classroom until this room is scanned.`,
     position: [cx, 1.6, cy],
     waypoint,
@@ -66,6 +68,15 @@ const pois = [
     lookAt: [23.0, 1.0, 7.0]
   },
   {
+    id: 'poi-corridor-start',
+    name: 'Corridor start',
+    category: 'Common Area',
+    description: 'North end of the main corridor, where the passage to 503 joins.',
+    position: [15.35, 1.6, -20.6],
+    waypoint: [15.35, -20.6],
+    lookAt: [15.35, 1.6, -10]
+  },
+  {
     id: 'poi-corridor',
     name: 'Main Corridor',
     category: 'Common Area',
@@ -85,15 +96,15 @@ export const FLOOR_PREVIEW_SCENE = {
   isReconstructed: false,
   isPreview: true,
   reconstructionStatus:
-    'Temporary model generated from the measured floor plan. Rooms other than 504 are furnished from the Room 504 layout until they are scanned; Room 504 shows its real scan.',
+    `Temporary model generated from the measured floor plan. Rooms ${scannedNames} show their real 3D scans; the others are furnished from the Room 504 layout until they are scanned.`,
   dimensionsLabel: `${(b.maxX - b.minX).toFixed(1)}m × ${(b.maxY - b.minY).toFixed(1)}m × ${CEILING_HEIGHT}m`,
   description:
-    'Walk the whole floor: corridor, lobby, lift and stairs, with every classroom laid out like Room 504. Room 504 is the real scan.',
+    `Walk the whole floor from the corridor start: corridor, lobby, lift and stairs. Rooms ${scannedNames} are real 3D scans; the rest are laid out like Room 504.`,
   layout,
   spawn: {
-    // Lift lobby, facing west towards the corridor.
-    position: [18.6, DEFAULT_STANDING_HEIGHT, 5.3],
-    yaw: Math.PI / 2,
+    // Corridor start: north end of the main corridor (passage to 503 on the right), facing south down it.
+    position: [15.35, DEFAULT_STANDING_HEIGHT, -21.0],
+    yaw: Math.PI,
     pitch: -0.05
   },
   roomBounds: { minX: b.minX, maxX: b.maxX, minZ: b.minY, maxZ: b.maxY, floorY: 0, ceilingY: CEILING_HEIGHT },

@@ -63,8 +63,14 @@ test('routes go through doorways and never cross a wall or obstacle', () => {
   }
 });
 
+test('routes start at the corridor start by default', () => {
+  assert.deepEqual(nav.defaultStart, poi('poi-corridor-start').at);
+  assert.equal(FLOOR_1.regionAt(nav.defaultStart).id, 'zone-corridor');
+  for (const id of ['room-503', 'room-504', 'room-505', 'poi-lift']) assert.ok(nav.route(nav.defaultStart, poi(id)), id);
+});
+
 test('lobby to 503 runs down the corridor and through the passage, with turn-by-turn steps', () => {
-  const route = nav.route(nav.defaultStart, poi('room-503'));
+  const route = nav.route(poi('poi-lobby').at, poi('room-503'));
   assert.ok(route.distanceMeters > 35 && route.distanceMeters < 45);
   const texts = route.steps.map((s) => s.text);
   assert.match(texts[0], /^Head /);

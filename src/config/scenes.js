@@ -25,7 +25,8 @@ export const SCENES = {
   [FLOOR_PREVIEW_SCENE.id]: FLOOR_PREVIEW_SCENE
 };
 
-export const DEFAULT_SCENE_ID = 'nammaspace-classroom';
+// The walkable Floor 1 model opens first, standing at the corridor start; real scans sit in their rooms.
+export const DEFAULT_SCENE_ID = FLOOR_PREVIEW_SCENE.id;
 
 export function getSceneConfig(sceneId) {
   return SCENES[sceneId] || SCENES[DEFAULT_SCENE_ID];
