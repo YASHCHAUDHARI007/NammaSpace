@@ -97,8 +97,12 @@ export const ROOM_503_SCENE = room({
   bounds: { minX: -5.11, maxX: 4.92, minZ: -4.25, maxZ: 4.3, ceilingY: 2.85 },
   spawn: { position: [-2.97, H, 3.2], yaw: 0, pitch: -0.08 },
   door: [-2.97, 4.3],
-  description: 'Open room with loose seating; doors on the passage wall.'
+  description:
+    'Open room with loose seating, projector screen and a blue acoustic wall at the far end. The video walks one aisle from the door, so the far corners are rough.'
 });
+// 503's video model is too narrow for wall-overlap registration. It was placed by pinning its blue
+// panel wall onto the LiDAR's far wall, with scale from camera height (floor and ceiling agree, 0.65–0.69).
+ROOM_503_SCENE.reconstructionStatus = `${pipeline} — placement pinned to the blue far wall (approximate, ±0.5 m)`;
 
 export const ROOM_501_SCENE = room({
   id: 'floor1-501',
@@ -149,5 +153,5 @@ export const FLOOR_1_ROOM_SCENES = [ROOM_504_SCENE, ROOM_505_SCENE, ROOM_503_SCE
  * Scenes whose .ksplat is in public/scenes and has been checked. Only these are listed in the
  * viewer and placed on the floor; the rest stay defined but hidden until their asset lands.
  */
-export const FLOOR_1_ROOM_SCENES_LIVE = new Set(['floor1-505', 'floor1-504']);
+export const FLOOR_1_ROOM_SCENES_LIVE = new Set(['floor1-505', 'floor1-504', 'floor1-503']);
 export const liveFloor1Scenes = () => FLOOR_1_ROOM_SCENES.filter((s) => FLOOR_1_ROOM_SCENES_LIVE.has(s.id));
