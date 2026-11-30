@@ -165,13 +165,23 @@ async function loadFloorPreviewScene(sceneConfig, onProgress, signal, renderer) 
   const layout = sceneConfig.layout;
   if (!layout) throw new Error('Floor model scene is missing its generated layout.');
   const embedded = [];
+  // One SparkRenderer for every embedded scan. Each SparkRenderer sorts, pages and draws every splat
+  // mesh in the scene, so one per scan multiplied the work (and the chunk downloads) by the scan count.
+  let spark = null;
+  let firstFrame = null;
+  if (renderer && layout.embeddedScans?.length) {
+    const { SparkRenderer } = await import('@sparkjsdev/spark');
+    firstFrame = new Promise((resolve) => {
+      spark = newSparkRenderer(SparkRenderer, renderer, undefined, resolve);
+    });
+  }
   if (renderer) {
     for (const scan of layout.embeddedScans || []) {
       const scanScene = EMBEDDABLE_SCANS[scan.sceneId];
       if (!scanScene) continue;
       try {
-        const result = await loadSparkSplatScene(scanScene, onProgress, signal, renderer);
-        // Move only the splat mesh into place; the SparkRenderer stays at the world origin.
+        const result = await loadSparkSplatScene(scanScene, onProgress, signal, renderer, spark);
+        // Move only the splat mesh into place; the shared SparkRenderer stays at the world origin.
         result.rootGroup.traverse((child) => {
           if (child.name?.startsWith('SplatMesh_')) {
             child.position.set(scan.origin[0], 0, scan.origin[1]);
@@ -185,6 +195,7 @@ async function loadFloorPreviewScene(sceneConfig, onProgress, signal, renderer) 
       }
     }
   }
+  if (signal?.aborted || (spark && !embedded.length)) spark?.dispose();
   if (signal?.aborted) {
     for (const e of embedded) await disposeSpatialScene(e.result.rootGroup);
     throw new DOMException('Scene load cancelled', 'AbortError');
@@ -193,8 +204,10 @@ async function loadFloorPreviewScene(sceneConfig, onProgress, signal, renderer) 
   const rootGroup = buildFloorPreview(layout, { loadedScanRoomIds: new Set(embedded.map((e) => e.roomId)) });
   rootGroup.name = `FloorPreview_${sceneConfig.id}`;
   for (const e of embedded) rootGroup.add(e.result.rootGroup);
-  const ready = embedded.map((e) => e.result.rootGroup.userData.firstFrameReady).filter(Boolean);
-  if (ready.length) rootGroup.userData.firstFrameReady = Promise.all(ready);
+  if (embedded.length) {
+    rootGroup.add(spark);
+    rootGroup.userData.firstFrameReady = firstFrame;
+  }
   // Indoor floor spans ~60 m: thin the stage fog so the far end of the corridor stays visible.
   rootGroup.userData.fogDensity = 0.012;
 
@@ -456,14 +469,36 @@ function splatFileType(sceneConfig) {
 }
 
 /**
+ * A SparkRenderer that renders every frame: Spark raises `onDirty` and then waits for the app to
+ * clear `dirty` (it expects on-demand rendering), so clear it here. `onFirstFrame` fires once a sort
+ * has produced visible splats (`activeSplats`), i.e. the first frame that shows a room rather than
+ * an unsorted blur.
+ */
+function newSparkRenderer(SparkRenderer, renderer, lodRenderScale, onFirstFrame) {
+  const spark = new SparkRenderer({
+    renderer,
+    onDirty: () => {
+      spark.dirty = false;
+      if (spark.activeSplats > 0) onFirstFrame();
+    },
+    // Skip splats smaller than ~1.5 px on screen: visually identical, noticeably cheaper on phones.
+    lodRenderScale: lodRenderScale ?? 1.5
+  });
+  spark.name = 'SparkRenderer';
+  return spark;
+}
+
+/**
  * Mode 3 (default): Spark 2 renderer.
- * - `.rad` assets are pre-built LoD trees streamed page by page with HTTP range requests, so the
- *   coarse room appears after the first pages and detail fills in while the user looks around.
+ * - `.rad` assets (built offline by Spark's `build-lod --rad-chunked`) are LoD trees streamed chunk
+ *   by chunk, so the coarse room appears after the first chunks and detail fills in as needed.
  * - Other formats (.ksplat/.splat/.ply/.spz) are downloaded once and given a LoD tree in a worker.
  * Either way Spark draws a fixed per-device splat budget each frame (≈2.5M desktop, 1–1.5M mobile),
  * which keeps frame rates smooth on phones regardless of how large the capture is.
+ * Pass `sharedSpark` to draw with an existing SparkRenderer (several scans in one scene); the caller
+ * then owns that renderer and its first-frame signal.
  */
-async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
+async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer, sharedSpark = null) {
   if (!sceneConfig.assetUrl) {
     throw new Error('Splat scene configuration is missing assetUrl. Add a splat asset to public/scenes/.');
   }
@@ -476,27 +511,14 @@ async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
   rootGroup.name = `SparkSplatScene_${sceneConfig.id}`;
   if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
 
-  // Resolves once Spark has finished its first sort/LoD pass with the mesh in the scene, i.e. the
-  // first frame that shows the room rather than an unsorted blur.
-  // Spark raises `onDirty` once and then waits for the app to clear `dirty` (it expects on-demand
-  // rendering). We render every frame, so clear it ourselves and resolve once the first sort has
-  // produced visible splats (`activeSplats`), i.e. the first frame that shows the room.
-  let markFirstFrame;
   let meshAdded = false;
-  rootGroup.userData.firstFrameReady = new Promise((resolve) => {
-    markFirstFrame = resolve;
-  });
-  const spark = new SparkRenderer({
-    renderer,
-    onDirty: () => {
-      spark.dirty = false;
-      if (meshAdded && spark.activeSplats > 0) markFirstFrame();
-    },
-    // Skip splats smaller than ~1.5 px on screen: visually identical, noticeably cheaper on phones.
-    lodRenderScale: sceneConfig.lodRenderScale ?? 1.5
-  });
-  spark.name = 'SparkRenderer';
-  rootGroup.add(spark);
+  let spark = sharedSpark;
+  if (!spark) {
+    rootGroup.userData.firstFrameReady = new Promise((resolve) => {
+      spark = newSparkRenderer(SparkRenderer, renderer, sceneConfig.lodRenderScale, () => meshAdded && resolve());
+    });
+    rootGroup.add(spark);
+  }
 
   let mesh;
   try {
@@ -517,7 +539,10 @@ async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
     // Spark replaces the source splats with a LoD tree (original leaves + merged parent splats);
     // each frame draws a per-device subset of it.
     const lodCount = mesh.packedSplats?.lodSplats?.numSplats || mesh.extSplats?.lodSplats?.numSplats || 0;
-    const sourceCount = mesh.packedSplats?.numSplats || mesh.splats?.getNumSplats?.() || 0;
+    // A streamed (.rad) mesh holds only resident pages; the file's (cached) header has its total,
+    // which counts the LoD tree's merged parent splats as well as the source splats.
+    const radCount = streamed ? (await mesh.paged?.getRadMeta?.())?.meta?.count || 0 : 0;
+    const sourceCount = mesh.packedSplats?.numSplats || mesh.splats?.getNumSplats?.() || radCount;
     const splatCount = sourceCount || lodCount || null;
     return {
       rootGroup,
@@ -527,13 +552,13 @@ async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
         splatCount,
         collisionCount: sceneConfig.colliders?.length || 0,
         provenanceNote: streamed
-          ? 'Streaming .rad level-of-detail splats with Spark 2 (HTTP range pages) and explicit proxy collision bounds'
+          ? 'Streaming pre-built .rad level-of-detail splats with Spark 2 (chunk by chunk) and explicit proxy collision bounds'
           : `Loaded .${fileType} with Spark 2 (level-of-detail tree of ${lodCount.toLocaleString()} splats built in a worker) and explicit proxy collision bounds`
       }
     };
   } catch (error) {
     mesh?.dispose();
-    spark.dispose();
+    if (!sharedSpark) spark.dispose();
     if (signal?.aborted || error?.name === 'AbortError') throw new DOMException('Scene load cancelled', 'AbortError');
     throw new Error(`Could not render splat asset "${sceneConfig.assetUrl}" with Spark: ${error.message}`);
   }

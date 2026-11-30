@@ -16,7 +16,8 @@ export const CLASSROOM_SCENE = {
   reconstructionStatus:
     'Reconstructed from on-site footage: COLMAP 4.2 poses (1,038 frames, 0.73 px reprojection) + gsplat MCMC training (40k steps, 2400 px, depth-regularised, anti-aliased, bilateral-grid exposure correction)',
   isReconstructed: true,
-  assetUrl: '/scenes/nammaspace-classroom.ksplat',
+  // Pre-built Spark LoD tree, streamed chunk by chunk (see scripts/build-rad.sh).
+  assetUrl: '/scenes/nammaspace-classroom-lod.rad',
   // View-dependent colour (spherical harmonics) for realistic sheen on walls, screen and floor.
   sphericalHarmonicsDegree: 1,
   dimensionsLabel: '8.2m × 13.7m × 2.85m',
