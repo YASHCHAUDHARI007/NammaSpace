@@ -274,6 +274,62 @@ All of this is under `floor1/analysis/drift-2026-11-30/` on `nst-n6`.
    **Shipped at 17:08 UTC (22:38 IST), with the user's approval, before an 11 pm IST deadline.** `public/scenes/floor1-corridor.ksplat` is now `kf_corr6_depth`, `floor1-501.ksplat` (also shown as 502) is `kf_501_depth`, and `floor1-503.ksplat` is `kf_503_pose4`. Each was exported with the pipeline's usual `to_web.py --margin 0.3 --occ-crop 0.4 --max-n 1200000` and the ksplat converter, into `analysis/drift-2026-11-30/export/` on `nst-n6`. `floor1/web` there is unchanged. Rooms 504 (`504i`, the video model) and 505 are unchanged. All six assets load in the local viewer without console errors. The previous assets are in git history.
 
    `after_run_pose.sh` watches each run and writes `compare-depth-<run>.log` and `.json`, the validation scores, the correction sizes with the five largest, and `offset-<run>.jpg` and `train-<run>.jpg`.
+
+   **Divergence check, 17:24 UTC.** Over the latest 1,500 steps, each run's dense depth loss divided by its depth-only run's was 0.62 for 505, 0.73 for 504, 1.07 for 501 and 0.65 for the corridor. None was near the 3× stop threshold.
+
+   **Rooms 505 and 504 pass all four conditions.** Both finished cleanly, at 17:48 and 17:57 UTC. Validation scores are at the uncorrected poses, as for 503.
+
+   | | 505: depth only → + pose | 504: depth only → + pose |
+   | --- | --- | --- |
+   | Median depth discrepancy | 2.6 → 3.0 cm | 3.7 → 3.5 cm |
+   | Pixels more than 15 cm in front of LiDAR | 4.3% → 3.2% | 10% → 7.9% |
+   | LPIPS / colour-corrected LPIPS ↓ | 0.426 / 0.415 → **0.391 / 0.385** | 0.580 / 0.566 → **0.530 / 0.522** |
+   | Colour-corrected PSNR ↑ | 21.71 → 20.02 | 20.45 → 19.49 |
+   | Corrections, median (p90, max) | 2.7 cm (4.4, 8.1), 0.30° (0.51°, 0.79°) | 2.1 cm (3.5, 4.8), 0.25° (0.43°, 0.67°) |
+   | Splats | 606,677 → 757,731 | 568,375 → 744,145 |
+
+   - **Training views.** The sharp training frames come out crisp.
+     - **505:** the air-conditioner grille loses its doubled lines (frame 297), and the extinguisher, desks and rows of seats are sharp (frames 91, 389 and 635).
+     - **504:** the gain is larger. The "BUILD" mural is readable instead of doubled (frame 895), the chairs are crisp instead of smeared (frames 221 and 790), and a wall smear disappears (frame 987).
+   - **Off-path views.** These are cleaner too.
+     - **504:** the chairs at cameras 175 and 775.
+     - **505:** the desk and laptop at camera 250, the lectern at camera 375 and the room through the door at camera 0. A dark, person-shaped floater remains at 505's camera 625.
+   - **Confound.** Unlike Room 503, which was held at a 1.5M-splat cap, both runs grew 25–31% more splats. That may account for part of the LPIPS gain, though not for the training views losing their doubled lines.
+   - **Room 504 answers the open question.** It was trained on Polycam's corrected poses, which pass the 2.7 cm revisit check, and it still needed corrections of 2.1 cm and 0.25° and became much sharper. The few-pixel misalignment therefore survives Polycam's correction. It is specific to the RGB frames, for example frame timing or rolling shutter, rather than drift.
+   - **What to ship.**
+     - **505:** `kf_505_pose4` replaced the shipped `kf_505` in `public/scenes/floor1-505.ksplat` at 18:05 UTC (23:35 IST), with the user's approval. It was exported with the same `to_web.py` settings: 539,501 splats, 25.9 MB. It loads in the local viewer without errors and renders aligned at the spawn point.
+     - **504:** the video model `504i` stays. Its LPIPS of 0.23, measured on its own validation frames, is far better than any keyframe model.
+
+   **Corridor passes, modestly; Room 501 fails.** Both finished cleanly, at 18:10 and 18:21 UTC.
+
+   | | Corridor: depth only → + pose (lr 1e-4) | 501: depth only → + pose (lr 2e-4) |
+   | --- | --- | --- |
+   | Median depth discrepancy | 3.0 → 3.7 cm | 3.4 → 4.6 cm |
+   | Pixels more than 15 cm in front / behind LiDAR | 1.7% / 0.04% → 1.4% / 2.0% | 11.5% / 0.2% → 11.0% / 0.06% |
+   | LPIPS / colour-corrected LPIPS ↓ | 0.420 / 0.401 → **0.398 / 0.384** | 0.691 / 0.626 → 0.708 / 0.647 (worse) |
+   | Corrections, median (p90, max) | 3.4 cm (5.9, 12.2), 0.25° (0.45°, 0.77°) | 4.1 cm (7.0, 11.3), 0.43° (0.72°, 1.15°) |
+   | Splats | 602,438 → 679,022 | 892,893 → 872,885 |
+
+   - **Corridor.**
+     - **Training views.** They are crisper: the poster text in frame 202 becomes readable, and the plants, doors and stairs in frames 442, 728 and 909 sharpen.
+     - **Off-path views.** These are cleaner at cameras 225 and 450.
+     - **Not fixed.** The stair floater and the person close to the lens remain.
+     - **Correction size.** The largest corrections, about 10–12 cm, fall on late frames near the far end, where the drift slices already showed doubling.
+   - **Room 501.**
+     - **Training views.** These improve only marginally, and people in frames 1681 and 2008 still smear. Depth and LPIPS both got worse.
+     - **Where the largest corrections fall.** Not on frames dominated by people. All five are near-black ceiling shots with only light strips, or one over-exposed white wall. Those frames give the image loss almost no texture to pin a pose, so the corrections wander there.
+     - **What to try next.** Drop dark, over-exposed, blurred and people-dominated frames before pose refinement, or keep their poses fixed.
+   - **What to ship.**
+     - **Corridor:** `kf_corr_pose4` replaced `kf_corr6_depth` in `public/scenes/floor1-corridor.ksplat` at 18:27 UTC (23:57 IST), with the user's approval. It has 420,278 splats in 20.2 MB, and loads in the local viewer without errors; the whole floor is now 4.63M splats. Its alignment was not checked by screenshot, because the browser pane was hidden. It uses the same `to_web.py` settings and `align.json` as the depth-only corridor, which rendered aligned.
+     - **501:** keeps `kf_501_depth`.
+
+   ![Room 501's five most-corrected training frames: dark ceiling shots and an over-exposed wall](evidence/ghosting-2026-11-30/pose-501-top-corrected.jpg)
+
+   ![Corridor training cameras: ground truth, depth only, depth plus pose refinement](evidence/ghosting-2026-11-30/pose-corridor-train.jpg)
+
+   ![Room 504 training cameras: ground truth, depth only, depth plus pose refinement](evidence/ghosting-2026-11-30/pose-504-train.jpg)
+
+   ![Room 505 training cameras: ground truth, depth only, depth plus pose refinement](evidence/ghosting-2026-11-30/pose-505-train.jpg)
 5. **Clean the data as well.** People in Room 501 and blurred frames are still unaddressed. Drop those frames first; build masks only after confirming that the trainer applies a mask in its loss.
 6. **Refine poses later.** For the corridor and Room 501, try COLMAP bundle adjustment seeded with the ARKit poses, or gsplat `--pose_opt`. The measured drift suggests a few centimetres to gain, mostly at the corridor's far end.
 

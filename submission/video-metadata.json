@@ -1,0 +1,47 @@
+{
+  "file": "submission/TM-CF2EE972EFB_StackOverHack/narrated_video.mp4",
+  "duration_seconds": 240.0,
+  "human_voiceover_added": false,
+  "has_audio_stream": false,
+  "width": 1280,
+  "height": 720,
+  "chapters": [
+    {
+      "title": "card-01",
+      "duration_seconds": 20
+    },
+    {
+      "title": "card-02",
+      "duration_seconds": 25
+    },
+    {
+      "title": "card-03",
+      "duration_seconds": 25
+    },
+    {
+      "title": "card-04",
+      "duration_seconds": 20
+    },
+    {
+      "title": "floor-walk",
+      "duration_seconds": 30
+    },
+    {
+      "title": "room-504",
+      "duration_seconds": 25
+    },
+    {
+      "title": "search-and-route",
+      "duration_seconds": 35
+    },
+    {
+      "title": "room-503",
+      "duration_seconds": 30
+    },
+    {
+      "title": "card-05",
+      "duration_seconds": 30
+    }
+  ],
+  "recording_page_errors": []
+}

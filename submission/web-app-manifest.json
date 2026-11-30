@@ -1,0 +1,511 @@
+{
+  "base_commit": "9aae3017e9986c056d6b1c2498d7d00fd16b0908",
+  "note": "Working-tree snapshot; includes local model updates. Not a published branch.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 724,
+      "sha256": "61f98e77c304bbb4451b48dad1e69ca6fb54ddbb33c515699aad4d789fc65b95"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1071,
+      "sha256": "841c9af1e8a2b2d837042b941c5dd83da7be63adce307a692f77349fefb30fd3"
+    },
+    {
+      "path": "README.md",
+      "bytes": 10955,
+      "sha256": "aa3f1dee868fe7ab450d69e23a86297453ec07a850e2fb826702dbc585660c34"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 2517,
+      "sha256": "f0b6388aa0b0b78d78f4af74918bb92a7b8426a6906d44c28701f4ade94e0d16"
+    },
+    {
+      "path": "docs/3d-reconstruction-research.md",
+      "bytes": 10482,
+      "sha256": "beb2ad5a411121e123cc31c8d3c8a368f52d9a6d5b2d0911ed87b1c2be7789e8"
+    },
+    {
+      "path": "docs/BRANCH_DOCUMENTATION_HISTORY.md",
+      "bytes": 7477,
+      "sha256": "defb74c143b0f83516976d0cbf6cfa26e98ce9f39c6e7a8249b6debcbd809a9a"
+    },
+    {
+      "path": "docs/Namma_Shoot_Plan.pdf",
+      "bytes": 848945,
+      "sha256": "d103c1ad0a00f692e53a3db2319712ca5cbe627809842de745f0a568eb60027d"
+    },
+    {
+      "path": "docs/architecture.md",
+      "bytes": 4889,
+      "sha256": "cf8e7110831161c6658ae6b773f32c1d2b7cb7f9d328138fc384147bca670062"
+    },
+    {
+      "path": "docs/branch-readme-snapshot.md",
+      "bytes": 6897,
+      "sha256": "814d99dfa4858e5fc412610ce8215e7fe831500f7ebc1cc17f32c0d958ca0765"
+    },
+    {
+      "path": "docs/branch-technical-abstract.pdf",
+      "bytes": 487349,
+      "sha256": "fbce060077f28be8d3b99dbc3ff523f6c14f2df17203618a1782f2804edce31a"
+    },
+    {
+      "path": "docs/c5307-reconstruction.md",
+      "bytes": 4250,
+      "sha256": "160b964a5db37ed24aa1fbd7ea96cdc895d3c7423d09b2e81aac192e95180eee"
+    },
+    {
+      "path": "docs/capture-sop.md",
+      "bytes": 5472,
+      "sha256": "c32c1aec22bb86daf1aba860412852b5174d8b345da96d39224f705b74af42c4"
+    },
+    {
+      "path": "docs/classroom-capture-pilot-2026-10-30.md",
+      "bytes": 5928,
+      "sha256": "51d2e44dbd018ce3c66ce4f1db1dc5629b7c9fee820ec2d445c239c2152bb89b"
+    },
+    {
+      "path": "docs/classroom-project-update.md",
+      "bytes": 1930,
+      "sha256": "e5644af7a3a669990f7358fbc3037d95d75c26cdb2c99514ff7ba26318f74c81"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/audit-facts.json",
+      "bytes": 83865,
+      "sha256": "8423fabaec5d2aeaad19cde654a03874f7a63a45840d976891efd570bff84c52"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/depth-501-offset.jpg",
+      "bytes": 272402,
+      "sha256": "853ac6864e4dc5e97358945875ace51812845439df3fa71daa55c5b6d75267da"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/depth-503-offset.jpg",
+      "bytes": 506187,
+      "sha256": "5e60c011e853a7cf761f5a2c0cdf4f36bde754f55ef3fa211b7f6e4138df3247"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/depth-503-val.jpg",
+      "bytes": 643274,
+      "sha256": "bec7b9c6665936f180449aeba035fb0fe9d28483694f0fec581ab84c02a10745"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/depth-corridor-offset.jpg",
+      "bytes": 260335,
+      "sha256": "ab74432d8cfd269dd197c11be9c1fb1ee749c5d86657f4d1982703761c0486d1"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/depth-corridor-val.jpg",
+      "bytes": 332267,
+      "sha256": "f78e98f3e01331aad99e28b3d191c1f4dc113b55720e65f197939a7fcebbafc5"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/drift-checks.txt",
+      "bytes": 3104,
+      "sha256": "a525915b5b68e60f939fc3450c894b536f6ecffe3d00e404554b7b88132c6e7e"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/drift-slices.jpg",
+      "bytes": 144710,
+      "sha256": "ad995347f9f60036d8261372df87642ac60612f22ba4418be0cbf79444cefd7e"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-501-top-corrected.jpg",
+      "bytes": 73742,
+      "sha256": "f3d720210cf1aec2b7277f70edabcde6b7eaa262cceaa15e83bbdb6311346e1e"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-503-offset.jpg",
+      "bytes": 541289,
+      "sha256": "98c28d4a347df7e6acf861069b36a8746118f01b8990fd51cfca71f104fb57dc"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-503-train.jpg",
+      "bytes": 511809,
+      "sha256": "f0c08ebbc271b93211f2f6691b44f6f734fef8098c93df00ba82fffa035f8d19"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-504-train.jpg",
+      "bytes": 439592,
+      "sha256": "a36980f19a913f37a934e0211ddbd91f00f760a1fa18821817afd457017b0c78"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-505-train.jpg",
+      "bytes": 422410,
+      "sha256": "7360165f2a74f1c15b1d6be9997b727be34a1ff04e8c406dbdd2f96c74362e1a"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/pose-corridor-train.jpg",
+      "bytes": 294286,
+      "sha256": "6fd626f134d8e4ca3493ad068ca4582dc64b02b7f089daedbd0e155f75bd9afb"
+    },
+    {
+      "path": "docs/evidence/ghosting-2026-11-30/validation-contact.jpg",
+      "bytes": 672824,
+      "sha256": "c46182459dd138ce82de52652f0e3b6275615cc28441e2cc6941309e266b44bf"
+    },
+    {
+      "path": "docs/ghosting-analysis-2026-11-30.md",
+      "bytes": 40914,
+      "sha256": "c59c47848358c0fbe72fa9af996cc112a8eb21850319e493e9e961c2f2627cd4"
+    },
+    {
+      "path": "docs/ghosting-handoff-2026-11-30.md",
+      "bytes": 7461,
+      "sha256": "2b962c98372c6ef82691ec999829350697a2162dd2c9aecd8e7c6bfe9a1afeb9"
+    },
+    {
+      "path": "docs/ghosting-research-2026-11-24.md",
+      "bytes": 11182,
+      "sha256": "7aba9601211af5e0e482228dc365b3fc0706464e94cfd9fd8330aea21a1e9d16"
+    },
+    {
+      "path": "docs/matterport-teardown.md",
+      "bytes": 18747,
+      "sha256": "6147b4e358ee50abd09b7abb4b692f070155207e403a2fb9963098e7efc8761f"
+    },
+    {
+      "path": "docs/namma-space-matterport-research.md",
+      "bytes": 16780,
+      "sha256": "a83bd5410bb81c4592c6739c15450bd1832a4ef29899f2813158a170eef406c2"
+    },
+    {
+      "path": "docs/phase-7-verification.md",
+      "bytes": 4398,
+      "sha256": "883672ca7535c4a032c9a11ee666a2c19cd5a0ba470c8c69950ff484c3b03d01"
+    },
+    {
+      "path": "docs/real-scan-pilot.md",
+      "bytes": 7317,
+      "sha256": "d1441ee7a31439e4b6e9183443d8a419c7ad436eb7d71d8cdb94947c9124e487"
+    },
+    {
+      "path": "docs/reconstruction-research-2026-11-23.md",
+      "bytes": 7208,
+      "sha256": "0d9e30db649b4e93b3797ff25fd9c280d0b1f7bb1303247e3c30cf78e1561f0c"
+    },
+    {
+      "path": "docs/reconstruction-workflow-branch-snapshot.md",
+      "bytes": 6769,
+      "sha256": "61f3c48f1fca04fe78814987f4fe1b4a32428c51a2303821035a6dbc6ef5a65b"
+    },
+    {
+      "path": "docs/reconstruction-workflow.md",
+      "bytes": 5363,
+      "sha256": "58f12b9056f48e03b0d01ecdcb77d4d9d7936566c3de0be4d32ece4d81c1cf8e"
+    },
+    {
+      "path": "docs/single-video-C5304-fixture-notes.md",
+      "bytes": 566,
+      "sha256": "0b1b4eaa77c11203a095e3b31dc413e45b3e5328926e3d3b231512a9eb0eb074"
+    },
+    {
+      "path": "docs/single-video-C5304-screen-observations.json",
+      "bytes": 357,
+      "sha256": "51298fc7138c8528bfabc214aa070c36c392a1d0d7b68221bbbf3181c99ec8c1"
+    },
+    {
+      "path": "docs/single-video-reconstruction.md",
+      "bytes": 6944,
+      "sha256": "558927b3d3a9d78f0df406799300aae4568fd738cea0108b38cf2ec60cf9dda9"
+    },
+    {
+      "path": "docs/verification-report.md",
+      "bytes": 9072,
+      "sha256": "da88a5acd4c8f852b00032313d7ba3ae1fd4e20a6a3f8298b879e7cbbdfa710a"
+    },
+    {
+      "path": "next.config.mjs",
+      "bytes": 116,
+      "sha256": "cbca7ca54908bd4623b326652c473756664405b533bc47b126e8fd5609887c4a"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 33812,
+      "sha256": "afb20626301cd2e87813c3e1f51b8c0b39416975620ce776d0eb144001be78ce"
+    },
+    {
+      "path": "package.json",
+      "bytes": 610,
+      "sha256": "6f0b940787be08e62c38384b9d0b7f7af99fc9a9d5733bce07873375adf8ad36"
+    },
+    {
+      "path": "public/scenes/floor1-501.ksplat",
+      "bytes": 25389216,
+      "sha256": "eef581d5038e8ebf45ebf0f0dc4882089351880b459c7680512741f111cbefb5"
+    },
+    {
+      "path": "public/scenes/floor1-503.ksplat",
+      "bytes": 45619212,
+      "sha256": "44edb044ac832c3b8d4ad687cb7e01468d4a683d67e5423dc4bc7816cd38d936"
+    },
+    {
+      "path": "public/scenes/floor1-504.ksplat",
+      "bytes": 41292296,
+      "sha256": "cddf6dabc76656e47e14b179c2726397d95f1599d8eb25fb6b5587184b8cbc40"
+    },
+    {
+      "path": "public/scenes/floor1-505.ksplat",
+      "bytes": 25926544,
+      "sha256": "1515f76829c031627eb4a5f8fa98383533cedc6e06581a6c4f42ee4d38e83a39"
+    },
+    {
+      "path": "public/scenes/floor1-corridor.ksplat",
+      "bytes": 20198384,
+      "sha256": "de72774600b03fd2c3039fc01fcc09b0e32a469545d040cbf786d145ecc671d5"
+    },
+    {
+      "path": "public/scenes/nammaspace-classroom.ksplat",
+      "bytes": 42479198,
+      "sha256": "527c25684e0b3cf984e6e2301e6435b5cbd7e3d025ef81ac74ca7bb0aa21ed08"
+    },
+    {
+      "path": "public/scenes/nammaspace-classroom.splat",
+      "bytes": 48000000,
+      "sha256": "540753988319bdf30b26ad9e092a3c7bac8b613ca6d805f474259d42628fd495"
+    },
+    {
+      "path": "scripts/ply-to-ksplat.mjs",
+      "bytes": 1155,
+      "sha256": "5b5f7bae0e34f85d12a170d0b44c4e2e92045d55ad20218fd1be4acba0af0a25"
+    },
+    {
+      "path": "scripts/training/gsplat-dense-depth.patch",
+      "bytes": 9938,
+      "sha256": "33fbc15f14ed29e9f2379364081c0a5294313db262c1f3eb3883ff0a9bcfef0d"
+    },
+    {
+      "path": "scripts/training/lidar-depth-for-gsplat.py",
+      "bytes": 17651,
+      "sha256": "a95e8d09ee2399540a01193e7c3e3e279311b4eb3d5581066b9ef9140e5996ca"
+    },
+    {
+      "path": "scripts/training/polycam-depth-for-gsplat.py",
+      "bytes": 12366,
+      "sha256": "cbbc1a84ddc04a8807e2d527d361f872990b443c9816737b5700dc8935889e6d"
+    },
+    {
+      "path": "scripts/training/port-dense-depth-gsplat-1.5.3.py",
+      "bytes": 5383,
+      "sha256": "7227b31a05512502f3359ca174c8e0a2dd19fa3c514ea1bf2ffa64da4fae9ea0"
+    },
+    {
+      "path": "scripts/training/test-gsplat-dense-depth.py",
+      "bytes": 5617,
+      "sha256": "90843930459292089655de260fa615128d3e378417bae21d745b579b7a24674a"
+    },
+    {
+      "path": "scripts/training/test-lidar-depth-for-gsplat.py",
+      "bytes": 11168,
+      "sha256": "81fdd4518dc1c986d8987605eb8cc3101b296d6eb08af14775a6e41d1800b44d"
+    },
+    {
+      "path": "scripts/training/test-polycam-depth-for-gsplat.py",
+      "bytes": 8605,
+      "sha256": "375da080d5470895a9ffb0ce60cf69a7202da66d55e2714918a6d724188f62be"
+    },
+    {
+      "path": "src/App.jsx",
+      "bytes": 15993,
+      "sha256": "45ea296ae4f747cb19af837415adb525d9f0c6bf81cd9827899f0b2e013d2ae3"
+    },
+    {
+      "path": "src/app/layout.jsx",
+      "bytes": 996,
+      "sha256": "e1ee615081c06e02a16f86db7a0f3c106147524b7c7705a9c84380c741e18ed9"
+    },
+    {
+      "path": "src/app/page.jsx",
+      "bytes": 88,
+      "sha256": "fa7753ac238e232978f04b439761027f1528c71abd5eac03da6e1a216edd6d46"
+    },
+    {
+      "path": "src/components/ErrorState.jsx",
+      "bytes": 1964,
+      "sha256": "df9f653b5fa843e12ed68d912f16ea4a11d7a49258ff7018660742cc3bd016e5"
+    },
+    {
+      "path": "src/components/FloorNavigator.jsx",
+      "bytes": 18422,
+      "sha256": "956e6d554f9138303b6658f9248f4b9c58c3826589702ce5be041c24d505a8ef"
+    },
+    {
+      "path": "src/components/Header.jsx",
+      "bytes": 8873,
+      "sha256": "eca16801add16a1a172142e6350a6027b75a486d3f2bd71c47c805bae09f379a"
+    },
+    {
+      "path": "src/components/LoadingState.jsx",
+      "bytes": 1557,
+      "sha256": "2910baf02874949ca6c630012b4a87fa0f627e143482c237e731f1e639eea643"
+    },
+    {
+      "path": "src/components/SceneInfoCard.jsx",
+      "bytes": 4259,
+      "sha256": "bde3a2fee58e78101e88b2e3423146cc4776a109eb4eca1434c5ce7973d2d6dd"
+    },
+    {
+      "path": "src/components/ViewerControls.jsx",
+      "bytes": 4315,
+      "sha256": "f452fc8d5e987604b42711877b390093cde8a6176dc736286a0ea73dd6ba5569"
+    },
+    {
+      "path": "src/components/WelcomeOverlay.jsx",
+      "bytes": 3070,
+      "sha256": "9bbf274768e0988c1753cb94b91d83b3bf6e364ef618e2a2b3ddedd391b7586e"
+    },
+    {
+      "path": "src/config/classroomScene.js",
+      "bytes": 4222,
+      "sha256": "008ed2e88f2d66a97611abf3fd58893239739329189222e0fa204a8744747a87"
+    },
+    {
+      "path": "src/config/fixtureScenes.js",
+      "bytes": 7764,
+      "sha256": "4b2682fd32b7babcefd22f30faaabd6a00f4398e9081b14da0e0d7ee6b92d4b2"
+    },
+    {
+      "path": "src/config/floor1Obstacles.js",
+      "bytes": 8600,
+      "sha256": "2add8ea5b60dd8f6fe59b970d70c8144c0eda2391f3d28c60bb002cc37a68e2c"
+    },
+    {
+      "path": "src/config/floor1Scenes.js",
+      "bytes": 7533,
+      "sha256": "4ded851ea4033e233c19eb3f6f84083e77f8eef03e0123b108a9ff844724b325"
+    },
+    {
+      "path": "src/config/floorPreviewScene.js",
+      "bytes": 5223,
+      "sha256": "d1d448d89e40c9efff053bb150b864b83436ea91b27c87b20f8f06b5354cbbd4"
+    },
+    {
+      "path": "src/config/scenes.js",
+      "bytes": 1623,
+      "sha256": "b4b76a253b2aeab8069f885397e4bbdc5c34baf782d5ec1abebba8397f85ed01"
+    },
+    {
+      "path": "src/floor/floor1.js",
+      "bytes": 8386,
+      "sha256": "2d1c587104cb6aa3396fe4b81bad3210306cb6b0736473741a11b7e6cc4d43eb"
+    },
+    {
+      "path": "src/floor/floor1Sketch.js",
+      "bytes": 5859,
+      "sha256": "0336aee9e5154637a48c20aae170f448a425a43361cbf3233671fd159c5149c2"
+    },
+    {
+      "path": "src/floor/floorNavigator.js",
+      "bytes": 6326,
+      "sha256": "582c038086c68be36346295a9a03bde5555f56b156da1a8280d48abac25a7648"
+    },
+    {
+      "path": "src/floor/floorPlan.js",
+      "bytes": 7362,
+      "sha256": "cf6d93371e805c2bc0a6f718ed0d77b0700013221fde55243e0a8af2c7a71659"
+    },
+    {
+      "path": "src/floor/floorPreviewLayout.js",
+      "bytes": 12554,
+      "sha256": "bb7d417d9e6b68a386aab8f6295244b0acd1559085426c548327811edd9f162f"
+    },
+    {
+      "path": "src/floor/navGrid.js",
+      "bytes": 8438,
+      "sha256": "64232b10b5dfe8780cfa6686e2b6a69955955a9f56b33529bb943494e9073193"
+    },
+    {
+      "path": "src/floor/scanPlacement.js",
+      "bytes": 2247,
+      "sha256": "9cc344bbc9b2f96378a905ef5d86cf9bd811139037c60bc8b4d04123e255f0ec"
+    },
+    {
+      "path": "src/floor/search.js",
+      "bytes": 3489,
+      "sha256": "689c2069942d1a9b61e89bc76a6702dd583af75f6f43bc3ee4c00c6249eec543"
+    },
+    {
+      "path": "src/floor/spatialIndex.js",
+      "bytes": 1643,
+      "sha256": "1e63672b5d49efc8038605a5680e0f3e7ef195b32fbe038e7fd3c06722822a49"
+    },
+    {
+      "path": "src/styles/global.css",
+      "bytes": 3213,
+      "sha256": "525c8054276c51df9a3afd7dd6ffeb4f42146fdcffbf7f9309b9b18e3eb89a04"
+    },
+    {
+      "path": "src/styles/viewer.css",
+      "bytes": 40306,
+      "sha256": "d51fc888567edbfed7ad687eab1df41d7c256af46c3e999621b4df4f9d72c22a"
+    },
+    {
+      "path": "src/viewer/SceneViewer.jsx",
+      "bytes": 15357,
+      "sha256": "e0cdb02d38c247566be4eb98348e48907088520d32a9870a936dd66adb7f8d3f"
+    },
+    {
+      "path": "src/viewer/buildFloorPreview.js",
+      "bytes": 11225,
+      "sha256": "2051771dab5eaef060e726a16ab526540bf3f32abfcdd0011872769b192b63b2"
+    },
+    {
+      "path": "src/viewer/collision.js",
+      "bytes": 12562,
+      "sha256": "81e0159cfee747af82d63e3437b219250ede3d8f56fe520517225d5a1539dfe7"
+    },
+    {
+      "path": "src/viewer/controls.js",
+      "bytes": 12957,
+      "sha256": "38f15d48aa4ae1bbf3ec8cdbc9ffed6f2f82e995b181cb1de10c83a0ff34e58e"
+    },
+    {
+      "path": "src/viewer/createScene.js",
+      "bytes": 19843,
+      "sha256": "4ffac54e7c3036e8d9505d042d4437212a0409fdf763bfc6039dbdd6bfce6b80"
+    },
+    {
+      "path": "src/viewer/sceneLoader.js",
+      "bytes": 24795,
+      "sha256": "21bb5e8015f53ec16d66baa671f73fa1531435c97d3f4849adebaa2e496c178c"
+    },
+    {
+      "path": "tests/fixtures/sample-capture.splat",
+      "bytes": 68896,
+      "sha256": "3319dd2e4b1a21df516637acbfd6bbc6b22e69407c81bde526f24241d454b206"
+    },
+    {
+      "path": "tests/fixtures/sample-room-scan.glb",
+      "bytes": 7728,
+      "sha256": "a572ff9a62b9976a8bd80ea56e0985909ad04a41537935c961d08fd0f0dc1c43"
+    },
+    {
+      "path": "tests/floor-model.test.js",
+      "bytes": 2857,
+      "sha256": "b3e8b448adcd7b04bca4650d65f24a1ba78883050bda73a8d7920498dec31e94"
+    },
+    {
+      "path": "tests/floor-navigation.test.js",
+      "bytes": 6636,
+      "sha256": "34cfbd0d7935ea5a81808a72c6abdb5d0e5e0f4d785d6dcbdfa4d225ec27acf9"
+    },
+    {
+      "path": "tests/floor1-rooms.test.js",
+      "bytes": 2011,
+      "sha256": "bc42d8f998c8ff20557aa7c9f797d2de27c6d15b3c71640494b1de6e5faddd1d"
+    },
+    {
+      "path": "tests/scan-placement.test.js",
+      "bytes": 4729,
+      "sha256": "e3e62ec21fa3151d6b7e1ec9110b34b4be27df750db3e43b08bf83619d7f03a7"
+    },
+    {
+      "path": "tests/spatial-engine.test.js",
+      "bytes": 9822,
+      "sha256": "e6619e894b7432be2027be931094d8d99c680baad4926cc47e9fb844b29d7e5c"
+    }
+  ]
+}

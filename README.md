@@ -1,4 +1,27 @@
 # NAMMA SPACE
+
+**Team StackOverHack · TM-CF2EE972EFB · Round 2**
+
+[Hosted app](https://nammaspace-brown.vercel.app/) · [Round 2 branch](https://github.com/YASHCHAUDHARI007/NammaSpace/tree/round2-submission) · [Submission files](submission/README.md) · [Third-party credits](THIRD_PARTY_NOTICES.md)
+
+## Current Round 2 state (1 December 2026)
+
+The default view places Gaussian splat reconstructions on Floor 1. Rooms 501, 503, 504, and 505 and the corridor have separate captures. **Room 502 was not captured. It uses a labelled approximate copy of Room 501.**
+
+Use **Floor map** to search by room number, alias, or a small typing error. Try `503`, `lift`, and `nearest stairs`. Select a destination for walking distance, estimated walking time, and turn instructions. Open a room's scan from its route. POIs are defined in source configuration; there is no general interface for creating and saving new tags.
+
+Spark 2 is the default splat renderer, with GaussianSplats3D as a fallback. The standing camera height is 1.6 m. The floor route engine uses a 0.1 m occupancy grid, Dijkstra walking distances, and line-of-sight smoothing. The scene-local route engine uses A*. First-person movement uses circle-versus-box collision with sliding. Configured plan/proxy metadata supplies collision; the splats do not supply physical surfaces. Individual Floor 1 room configurations have no furniture colliders.
+
+The current local corridor and Rooms 503 and 505 use dense LiDAR depth supervision and pose refinement. Room 501 keeps its depth-supervised model. Room 504 keeps the COLMAP/video model registered to the LiDAR frame. See [the experiment record](docs/ghosting-analysis-2026-11-30.md) for evidence and limits. The earlier sections below describe the original viewer foundations; use this section for the current floor and renderer.
+
+Run `npm ci`, `npm test`, `npm run build`, and `npm run start`. Dependencies are in `package.json` and `package-lock.json`. No API key is required for the included viewer. On 1 December 2026, 33 tests passed and 3 legacy placement tests were skipped. The production build passed.
+
+`tests/fixtures/sample-room-scan.glb` and `tests/fixtures/sample-capture.splat` are small synthetic test inputs. They are not original capture evidence. `public/scenes/` contains actual reconstruction assets. Full retraining needs external original captures and cluster data; this checkout does not contain the complete training pipeline and inputs. Older guides may refer to absent historical scripts.
+
+People, exposure changes, ghosting, and incomplete coverage remain. LiDAR-based scale is not a surveyed accuracy guarantee. No measured mobile frame-rate result is supplied. The hosted page responds publicly, but its final asset version must be checked against the submitted snapshot. The [submission status](submission/README.md) lists pending evidence and the branch-link requirement.
+
+---
+
 ### *Your space, reimagined.*
 **IIT Bombay Techfest 2026–27 | Indoor 3D Digital Twin & Spatial Navigation Platform**
 
