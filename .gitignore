@@ -23,3 +23,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Local submission renders and large generated copies
+video-work/
+submission/*.zip
+submission/TM-CF2EE972EFB_StackOverHack/web_app/
+submission/TM-CF2EE972EFB_StackOverHack/narrated_video.mp4
+submission/TM-CF2EE972EFB_StackOverHack/raw_capture/*.mp4
+submission/TM-CF2EE972EFB_StackOverHack/raw_capture/*.MP4
+submission/TM-CF2EE972EFB_StackOverHack/raw_capture/*.mov
+submission/TM-CF2EE972EFB_StackOverHack/raw_capture/*.MOV

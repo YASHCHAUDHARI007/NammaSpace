@@ -1,0 +1,90 @@
+{
+  "ready_for_submission": false,
+  "checks": [
+    {
+      "requirement": "folder_name",
+      "passed": true,
+      "detail": "TM-CF2EE972EFB_StackOverHack"
+    },
+    {
+      "requirement": "official_sample",
+      "passed": false,
+      "detail": "Official sample layout and names must be checked."
+    },
+    {
+      "requirement": "member_roster",
+      "passed": false,
+      "detail": "0 members supplied; all four fields are required."
+    },
+    {
+      "requirement": "abstract_page_limit",
+      "passed": true,
+      "detail": "5 pages."
+    },
+    {
+      "requirement": "abstract_identity_first",
+      "passed": true,
+      "detail": "Page 1 must begin with the team ID, team name, and complete roster."
+    },
+    {
+      "requirement": "abstract_roster",
+      "passed": false,
+      "detail": "All member fields must appear on page 1."
+    },
+    {
+      "requirement": "exact_six_link_keys",
+      "passed": false,
+      "detail": "0 populated lines; official key count 0."
+    },
+    {
+      "requirement": "raw_videos",
+      "passed": false,
+      "detail": "0 original video files found. Human provenance review is still required."
+    },
+    {
+      "requirement": "capture_log_data",
+      "passed": false,
+      "detail": "0 capture data rows."
+    },
+    {
+      "requirement": "capture_log_official_schema",
+      "passed": false,
+      "detail": "Compare the CSV columns with the official raw_capture README."
+    },
+    {
+      "requirement": "video_duration",
+      "passed": true,
+      "detail": "240.00 seconds."
+    },
+    {
+      "requirement": "video_audio_track",
+      "passed": false,
+      "detail": "An audio track must exist in the final narrated video."
+    },
+    {
+      "requirement": "team_human_voiceover",
+      "passed": false,
+      "detail": "The team must record and review its own audible voice; a silent master is incomplete."
+    },
+    {
+      "requirement": "web_app_source",
+      "passed": true,
+      "detail": "Runnable source, dependencies, sample data, and credits."
+    },
+    {
+      "requirement": "web_app_snapshot_integrity",
+      "passed": true,
+      "detail": "101 files compared with the local manifest."
+    },
+    {
+      "requirement": "round2_branch",
+      "passed": true,
+      "detail": "An explicit public branch URL and exact final snapshot must be verified."
+    },
+    {
+      "requirement": "drive_public_access",
+      "passed": false,
+      "detail": "Drive folder/file upload and Anyone-with-link Viewer permissions have not been verified."
+    }
+  ]
+}
