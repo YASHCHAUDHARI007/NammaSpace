@@ -12,7 +12,7 @@ export const FLOOR_1_SKETCH = {
     {
       "id": "dz2e6qo",
       "type": "room",
-      "name": "401",
+      "name": "501",
       "x": 5.4,
       "y": 2.07,
       "w": 8.6,
@@ -31,7 +31,7 @@ export const FLOOR_1_SKETCH = {
     {
       "id": "pnfb1oi",
       "type": "room",
-      "name": "402",
+      "name": "502",
       "x": 5.4,
       "y": -17.71,
       "w": 8.6,

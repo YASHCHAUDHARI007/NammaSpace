@@ -169,11 +169,16 @@ test('viewer registry lists real reconstructions plus clearly labelled floor pre
   assert.ok(scenes.some((scene) => scene.isReconstructed));
   for (const scene of scenes) {
     assert.notEqual(scene.mode, 'demo', scene.id);
-    if (!scene.isReconstructed) {
-      // Temporary models must say so: preview flag, procedural floor mode, and provenance text.
+    if (scene.isApproximateCopyOf) {
+      // An uncaptured room shown as a copy of a real scan must say so.
+      assert.ok(SCENES[scene.isApproximateCopyOf]?.isReconstructed, scene.id);
+      assert.match(scene.reconstructionStatus, /Not captured/, scene.id);
+      assert.match(scene.name, /approximate/i, scene.id);
+    } else if (!scene.isReconstructed) {
+      // Floor views must say what they are: placeholder geometry, or real scans with 502's copy disclosed.
       assert.equal(scene.isPreview, true, scene.id);
       assert.equal(scene.mode, 'floor', scene.id);
-      assert.match(scene.reconstructionStatus, /Temporary model/, scene.id);
+      assert.match(scene.reconstructionStatus, /Temporary model|Room 502 was not captured/, scene.id);
     }
   }
 });

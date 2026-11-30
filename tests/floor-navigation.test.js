@@ -12,7 +12,7 @@ const nav = new FloorNavigator(FLOOR_1, FLOOR_1_ANNOTATIONS);
 const poi = (id) => nav.pois.find((p) => p.id === id);
 
 test('floor plan import: five rooms, every door snapped onto its room wall', () => {
-  assert.deepEqual(FLOOR_1.rooms.map((r) => r.number).sort(), ['401', '402', '503', '504', '505']);
+  assert.deepEqual(FLOOR_1.rooms.map((r) => r.number).sort(), ['501', '502', '503', '504', '505']);
   assert.equal(FLOOR_1.doors.length, 5);
   for (const door of FLOOR_1.doors) {
     const room = FLOOR_1.rooms.find((r) => r.id === door.roomId);
@@ -36,7 +36,7 @@ test('walls are cut open at doorways and nowhere else', () => {
     assert.ok(nearest >= door.width / 2 - 0.02, `doorway ${door.id} is open (${nearest.toFixed(2)} m)`);
   }
   const grid = nav.grid;
-  // Middle of the solid wall between 401 and the corridor is blocked.
+  // Middle of the solid wall between 501 and the corridor is blocked.
   assert.equal(grid.isPointWalkable([14.0, 10.0]), false);
   // Restricted area, lift and stair blocks are never walkable.
   assert.equal(grid.isPointWalkable([21, -10]), false);
@@ -63,8 +63,14 @@ test('routes go through doorways and never cross a wall or obstacle', () => {
   }
 });
 
+test('routes start at the corridor start by default', () => {
+  assert.deepEqual(nav.defaultStart, poi('poi-corridor-start').at);
+  assert.equal(FLOOR_1.regionAt(nav.defaultStart).id, 'zone-corridor');
+  for (const id of ['room-503', 'room-504', 'room-505', 'poi-lift']) assert.ok(nav.route(nav.defaultStart, poi(id)), id);
+});
+
 test('lobby to 503 runs down the corridor and through the passage, with turn-by-turn steps', () => {
-  const route = nav.route(nav.defaultStart, poi('room-503'));
+  const route = nav.route(poi('poi-lobby').at, poi('room-503'));
   assert.ok(route.distanceMeters > 35 && route.distanceMeters < 45);
   const texts = route.steps.map((s) => s.text);
   assert.match(texts[0], /^Head /);
@@ -88,7 +94,7 @@ test('search: room numbers, aliases, typos and "nearest" queries', () => {
   const stairs = nav.search('nearest stairs');
   assert.ok(stairs.length >= 2 && stairs.every((r) => r.poi.category === 'Vertical Access'));
   assert.ok(stairs[0].distance <= stairs[1].distance);
-  assert.equal(nav.search('401 door')[0].poi.id, 'door-ffarrax');
+  assert.equal(nav.search('501 door')[0].poi.id, 'door-ffarrax');
   assert.equal(nav.search('zzzz').length, 0);
   // Equal text matches are ordered by walking distance from where you stand.
   const fromNear505 = nav.search('room', [16, 24]);
@@ -111,7 +117,7 @@ test('spatial index answers radius and nearest queries', () => {
   assert.equal(index.nearest([9, 9]).item, 'c');
   assert.equal(index.nearest([0, 0], (item) => item === 'c').item, 'c');
   assert.equal(nav.poiNear([22.9, 5.44]).id, 'poi-lift');
-  assert.equal(nav.poiNear([10, 10]).id, 'room-401');
+  assert.equal(nav.poiNear([10, 10]).id, 'room-501');
 });
 
 test('extra obstacles (e.g. scanned furniture) block the grid', () => {

@@ -5,6 +5,7 @@ import * as GaussianSplats3D from '@mkkellogg/gaussian-splats-3d';
 import { CollisionSystem } from './collision.js';
 import { DEFAULT_STANDING_HEIGHT, PLAYER_RADIUS } from '../config/scenes.js';
 import { CLASSROOM_SCENE } from '../config/classroomScene.js';
+import { FLOOR_1_ROOM_SCENES } from '../config/floor1Scenes.js';
 import { buildFloorPreview } from './buildFloorPreview.js';
 import {
   buildProceduralDemoRoom,
@@ -151,7 +152,10 @@ async function loadProceduralDemoScene(sceneConfig) {
 }
 
 // Real scans that the floor model can embed in their rooms.
-const EMBEDDABLE_SCANS = { [CLASSROOM_SCENE.id]: CLASSROOM_SCENE };
+const EMBEDDABLE_SCANS = {
+  [CLASSROOM_SCENE.id]: CLASSROOM_SCENE,
+  ...Object.fromEntries(FLOOR_1_ROOM_SCENES.map((s) => [s.id, s]))
+};
 
 /**
  * Mode 4: Temporary whole-floor model generated from the floor plan, with real room scans
@@ -290,7 +294,7 @@ async function loadGlbMeshScene(sceneConfig, onProgress) {
   const rootGroup = new THREE.Group();
   rootGroup.name = `GLBScene_${sceneConfig.id}`;
   // The placeholder grid floor is only for uncalibrated previews; it would z-fight a real scanned floor.
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
 
   rootGroup.add(modelRoot);
 
@@ -391,7 +395,7 @@ async function loadGaussianSplatScene(sceneConfig, onProgress, signal) {
   const rootGroup = new THREE.Group();
   rootGroup.name = `GaussianSplatScene_${sceneConfig.id}`;
   // The placeholder grid floor is only for uncalibrated previews; it would z-fight a real scanned floor.
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
   const viewer = new GaussianSplats3D.DropInViewer({
     gpuAcceleratedSort: false,
     sharedMemoryForWorkers: false,
@@ -470,7 +474,7 @@ async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
   const streamed = fileType === 'rad';
   const rootGroup = new THREE.Group();
   rootGroup.name = `SparkSplatScene_${sceneConfig.id}`;
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
 
   // Resolves once Spark has finished its first sort/LoD pass with the mesh in the scene, i.e. the
   // first frame that shows the room rather than an unsorted blur.

@@ -96,14 +96,14 @@ export default function Header({
   };
 
   let statusClass = 'status-dot';
-  let statusText = activeScene?.isReconstructed ? 'Live scan' : 'Preview';
+  let statusText = activeScene?.isReconstructed || activeScene?.isAllRealScans ? 'Live scan' : 'Preview';
   if (isLoading) {
     statusClass = 'status-dot status-loading';
     statusText = 'Loading';
   } else if (hasError) {
     statusClass = 'status-dot status-error';
     statusText = 'Load error';
-  } else if (!activeScene?.isReconstructed) {
+  } else if (!activeScene?.isReconstructed && !activeScene?.isAllRealScans) {
     statusClass = 'status-dot status-demo';
   }
 
