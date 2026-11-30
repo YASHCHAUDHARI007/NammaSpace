@@ -2,7 +2,7 @@
 
 **Team StackOverHack · TM-CF2EE972EFB · Round 2**
 
-[Hosted app](https://nammaspace-brown.vercel.app/) · [Round 2 branch](https://github.com/YASHCHAUDHARI007/NammaSpace/tree/round2-submission) · [Submission files](submission/README.md) · [Third-party credits](THIRD_PARTY_NOTICES.md)
+[Hosted app](https://nammaspace-brown.vercel.app/) · [Third-party credits](THIRD_PARTY_NOTICES.md)
 
 ## Current Round 2 state (1 December 2026)
 
@@ -18,7 +18,7 @@ Run `npm ci`, `npm test`, `npm run build`, and `npm run start`. Dependencies are
 
 `tests/fixtures/sample-room-scan.glb` and `tests/fixtures/sample-capture.splat` are small synthetic test inputs. They are not original capture evidence. `public/scenes/` contains actual reconstruction assets. Full retraining needs external original captures and cluster data; this checkout does not contain the complete training pipeline and inputs. Older guides may refer to absent historical scripts.
 
-People, exposure changes, ghosting, and incomplete coverage remain. LiDAR-based scale is not a surveyed accuracy guarantee. No measured mobile frame-rate result is supplied. The hosted page responds publicly, but its final asset version must be checked against the submitted snapshot. The [submission status](submission/README.md) lists pending evidence and the branch-link requirement.
+People, exposure changes, ghosting, and incomplete coverage remain. LiDAR-based scale is not a surveyed accuracy guarantee. No measured mobile frame-rate result is supplied. The hosted page responds publicly, but its final asset version must be checked against the submitted snapshot.
 
 ---
 
