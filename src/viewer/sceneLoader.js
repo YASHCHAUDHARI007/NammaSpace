@@ -294,7 +294,7 @@ async function loadGlbMeshScene(sceneConfig, onProgress) {
   const rootGroup = new THREE.Group();
   rootGroup.name = `GLBScene_${sceneConfig.id}`;
   // The placeholder grid floor is only for uncalibrated previews; it would z-fight a real scanned floor.
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
 
   rootGroup.add(modelRoot);
 
@@ -395,7 +395,7 @@ async function loadGaussianSplatScene(sceneConfig, onProgress, signal) {
   const rootGroup = new THREE.Group();
   rootGroup.name = `GaussianSplatScene_${sceneConfig.id}`;
   // The placeholder grid floor is only for uncalibrated previews; it would z-fight a real scanned floor.
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
   const viewer = new GaussianSplats3D.DropInViewer({
     gpuAcceleratedSort: false,
     sharedMemoryForWorkers: false,
@@ -474,7 +474,7 @@ async function loadSparkSplatScene(sceneConfig, onProgress, signal, renderer) {
   const streamed = fileType === 'rad';
   const rootGroup = new THREE.Group();
   rootGroup.name = `SparkSplatScene_${sceneConfig.id}`;
-  if (!sceneConfig.isReconstructed) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
+  if (!sceneConfig.isReconstructed && !sceneConfig.isApproximateCopyOf) rootGroup.add(buildReconstructionCalibrationStage(sceneConfig.roomBounds));
 
   // Resolves once Spark has finished its first sort/LoD pass with the mesh in the scene, i.e. the
   // first frame that shows the room rather than an unsorted blur.

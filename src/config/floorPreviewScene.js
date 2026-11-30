@@ -98,6 +98,8 @@ export const FLOOR_PREVIEW_SCENE = {
   sceneType: allReal ? 'Real 3D scans on the floor plan' : 'Floor-plan model',
   isReconstructed: false,
   isPreview: true,
+  // Every space is a real scan; the plan only adds invisible collision walls.
+  isAllRealScans: allReal,
   reconstructionStatus: allReal
     ? 'Every space is a real Gaussian-splat scan (corridor, lobby, rooms 501, 503, 504, 505) placed on the measured floor plan; the plan supplies invisible collision walls only. Room 502 was not captured: it shows a copy of Room 501, which has the same layout.'
     : `Temporary model generated from the measured floor plan. Rooms ${scannedNames} show their real 3D scans; the others are furnished from the Room 504 layout until they are scanned.`,

@@ -10,8 +10,9 @@ const compactNumber = (n) =>
  */
 export default function SceneInfoCard({ scene, stats, cameraCoords, activeRoute, onClearRoute, onImport, floorLabel, onShowOnFloor }) {
   const [showDetails, setShowDetails] = useState(false);
-  const isSplat = (stats?.mode ?? scene.mode) === 'splat';
-  const kicker = scene.isReconstructed ? 'Real-world scan' : scene.isPreview ? 'Temporary model' : 'Uncalibrated preview';
+  const isSplat = (stats?.mode ?? scene.mode) === 'splat' || (scene.isAllRealScans && stats?.splatCount > 0);
+  const real = scene.isReconstructed || scene.isAllRealScans;
+  const kicker = scene.isReconstructed ? 'Real-world scan' : scene.isAllRealScans ? 'Real-world scans' : scene.isPreview ? 'Temporary model' : 'Uncalibrated preview';
   const primaryStat = isSplat
     ? `${compactNumber(stats?.splatCount)} splats`
     : `${compactNumber(stats?.triangleCount)} triangles`;
@@ -20,7 +21,7 @@ export default function SceneInfoCard({ scene, stats, cameraCoords, activeRoute,
   return (
     <section className="scene-card" aria-label="Current scene">
       <div className="scene-card-kicker">
-        <span className={`scene-card-dot ${scene.isReconstructed ? '' : 'is-preview'}`} aria-hidden="true" />
+        <span className={`scene-card-dot ${real ? '' : 'is-preview'}`} aria-hidden="true" />
         <span>{kicker}</span>
         <span className="scene-card-sep" aria-hidden="true">·</span>
         <span>{scene.sceneType}</span>

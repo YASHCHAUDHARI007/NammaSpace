@@ -160,5 +160,5 @@ export const FLOOR_1_ROOM_SCENES = [ROOM_504_SCENE, ROOM_505_SCENE, ROOM_503_SCE
  * Scenes whose .ksplat is in public/scenes and has been checked. Only these are listed in the
  * viewer and placed on the floor; the rest stay defined but hidden until their asset lands.
  */
-export const FLOOR_1_ROOM_SCENES_LIVE = new Set(['floor1-505', 'floor1-504', 'floor1-503']);
+export const FLOOR_1_ROOM_SCENES_LIVE = new Set(['floor1-505', 'floor1-504', 'floor1-503', 'floor1-501', 'floor1-502', 'floor1-corridor']);
 export const liveFloor1Scenes = () => FLOOR_1_ROOM_SCENES.filter((s) => FLOOR_1_ROOM_SCENES_LIVE.has(s.id));
