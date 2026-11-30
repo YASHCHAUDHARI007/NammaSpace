@@ -91,6 +91,7 @@ export const ROOM_505_SCENE = room({
   // The video walks run down the centre aisle, so start there looking along it.
   spawn: { position: [0.1, H, 6.2], yaw: 0, pitch: -0.08 },
   door: [3.36, -0.24],
+  lidarTrained: true,
   description: 'Long room with rows of blue desks either side of a single centre aisle; door in the middle of the corridor wall.'
 });
 

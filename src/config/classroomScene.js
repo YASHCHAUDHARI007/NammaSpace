@@ -2,8 +2,9 @@
  * NAMMA SPACE — Room 504 classroom: the real Gaussian-splat reconstruction.
  * Kept in its own module so the floor model can place it without importing the whole registry.
  */
-// Matches the capture height (Namma Shoot Plan pass A1); a higher eye shows splat ghosting on near furniture.
-export const DEFAULT_STANDING_HEIGHT = 1.5; // meters
+// Eye height: the median phone height in the Floor 1 LiDAR captures (1.53–1.66 m). Splats look
+// sharpest from close to where their photos were taken.
+export const DEFAULT_STANDING_HEIGHT = 1.6; // meters
 export const PLAYER_RADIUS = 0.36; // meters horizontal collision cylinder radius
 
 export const CLASSROOM_SCENE = {
