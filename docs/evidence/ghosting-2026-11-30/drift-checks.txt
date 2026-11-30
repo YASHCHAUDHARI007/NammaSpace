@@ -1,0 +1,39 @@
+=== corridor (model kf_corr5)
+cameras: 1128 frames
+model vs cameras (1128 frames): scale 1.0000 model units per metre, residual median 0.0 cm, p90 0.0 cm, max 0.2 cm
+=== 501 (model kf_501g)
+cameras: 2028 frames
+model vs cameras (2028 frames): scale 1.0000 model units per metre, residual median 0.0 cm, p90 0.0 cm, max 0.2 cm
+=== room 503 (model kf_503)
+cameras: 546 frames
+model vs cameras (546 frames): scale 1.0000 model units per metre, residual median 0.0 cm, p90 0.0 cm, max 0.1 cm
+=== room 505 (model kf_505)
+cameras: 636 frames
+model vs cameras (636 frames): scale 1.0000 model units per metre, residual median 0.0 cm, p90 0.0 cm, max 0.0 cm
+=== room 504 (model kf_504)
+cameras: 988 frames
+corrected_cameras: 988 frames
+corrected vs raw camera centres (988 frames, after similarity fit, scale 0.9981): median 10.3 cm, p90 33.4 cm, max 49.1 cm
+  world_mapping_status extending: 148 frames, median 18.5 cm, p90 44.9 cm, max 49.1 cm
+  world_mapping_status limited: 634 frames, median 10.6 cm, p90 20.5 cm, max 43.9 cm
+  world_mapping_status mapped: 206 frames, median 9.0 cm, p90 17.8 cm, max 43.9 cm
+model vs cameras (988 frames): scale 1.0002 model units per metre, residual median 10.4 cm, p90 33.6 cm, max 48.7 cm
+model vs corrected_cameras (988 frames): scale 1.0000 model units per metre, residual median 0.0 cm, p90 0.0 cm, max 0.8 cm
+=== room 504
+corrected_cameras: 195 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 2.7 cm, p90 17.1 cm, max 32.6 cm
+=== room 504
+cameras: 195 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 8.4 cm, p90 23.5 cm, max 45.6 cm
+=== room 505
+cameras: 117 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 3.5 cm, p90 17.8 cm, max 44.0 cm
+=== room 503
+cameras: 109 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 2.9 cm, p90 12.8 cm, max 29.3 cm
+=== 501
+cameras: 404 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 4.1 cm, p90 17.0 cm, max 42.6 cm
+=== corridor
+cameras: 164 sampled frames see surfaces also seen 100+ frames apart; per-frame median distance: median 6.0 cm, p90 22.8 cm, max 38.4 cm
+slice-corridor-raw.png: 1128 frames, 1278317 points in y -1.23..-0.43 m, 2089x1677 px at 2 cm (x right, z down; colour = capture order, blue first)
+slice-501-raw.png: 2028 frames, 3603374 points in y -0.26..0.54 m, 1021x685 px at 2 cm (x right, z down; colour = capture order, blue first)
+slice-505-raw.png: 636 frames, 1154366 points in y -0.90..-0.10 m, 472x774 px at 2 cm (x right, z down; colour = capture order, blue first)
+slice-503-raw.png: 546 frames, 788863 points in y -1.01..-0.21 m, 634x755 px at 2 cm (x right, z down; colour = capture order, blue first)
+slice-504-raw.png: 988 frames, 1056190 points in y -0.65..0.15 m, 742x897 px at 2 cm (x right, z down; colour = capture order, blue first)
+slice-504-corrected.png: 988 frames, 1023992 points in y -0.68..0.12 m, 756x885 px at 2 cm (x right, z down; colour = capture order, blue first)
