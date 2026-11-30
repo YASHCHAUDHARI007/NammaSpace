@@ -259,7 +259,7 @@ app=OUT/'web_app'
 app.mkdir(exist_ok=True)
 for name in ['src','public','tests','scripts','docs']:
     shutil.copytree(ROOT/name,app/name,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','*.pyc','.DS_Store'))
-for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','package.json','package-lock.json','next.config.mjs','.gitignore']:
+for name in ['README.md','LICENSE','THIRD_PARTY_NOTICES.md','package.json','package-lock.json','next.config.mjs','.gitignore','.gitattributes']:
     shutil.copy2(ROOT/name,app/name)
 manifest=[]
 for file in sorted(app.rglob('*')):

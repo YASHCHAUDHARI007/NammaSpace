@@ -1,7 +1,8 @@
 # StackOverHack Round 2 submission package
 
-Team ID: **TM-CF2EE972EFB**  
-Team Name: **StackOverHack**  
+Team ID: **TM-CF2EE972EFB**
+
+Team Name: **StackOverHack**
 Prepared from the current local repository on **1 December 2026**.
 
 The package is in `TM-CF2EE972EFB_StackOverHack/`. It is a **review draft**, not a complete competition submission. The official sample was not provided. Folder and file choices other than `links.txt`, `raw_capture`, `capture_log.csv`, and `web_app` are provisional.
