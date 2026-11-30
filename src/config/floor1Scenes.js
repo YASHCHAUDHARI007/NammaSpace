@@ -37,7 +37,8 @@ function room({ id, number, name, size, bounds, spawn, door, description, lidarT
     sceneType: 'Gaussian splat',
     reconstructionStatus: lidarTrained ? kfPipeline : pipeline,
     isReconstructed: true,
-    assetUrl: `/scenes/floor1-${number}.ksplat`,
+    // Pre-built Spark LoD tree, streamed chunk by chunk (see scripts/build-rad.sh).
+    assetUrl: `/scenes/floor1-${number}-lod.rad`,
     sphericalHarmonicsDegree: 1,
     dimensionsLabel: size,
     description,
@@ -158,7 +159,7 @@ ROOM_502_SCENE.pois = [{ ...ROOM_501_SCENE.pois[0], name: 'Room 502 door', descr
 export const FLOOR_1_ROOM_SCENES = [ROOM_504_SCENE, ROOM_505_SCENE, ROOM_503_SCENE, ROOM_501_SCENE, ROOM_502_SCENE, CORRIDOR_SCENE];
 
 /**
- * Scenes whose .ksplat is in public/scenes and has been checked. Only these are listed in the
+ * Scenes whose splat asset is in public/scenes and has been checked. Only these are listed in the
  * viewer and placed on the floor; the rest stay defined but hidden until their asset lands.
  */
 export const FLOOR_1_ROOM_SCENES_LIVE = new Set(['floor1-505', 'floor1-504', 'floor1-503', 'floor1-501', 'floor1-502', 'floor1-corridor']);
