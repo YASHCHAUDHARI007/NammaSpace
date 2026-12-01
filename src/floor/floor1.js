@@ -142,12 +142,15 @@ export const FLOOR_1_ANNOTATIONS = {
     // Measured LiDAR doors: 504 west wall 2.1 m from the south end (plan 1.9 m); 503 south wall
     // 2.1 m from the west end (plan 2.35 m); 505 mid long wall; 501 east wall 2.4 m from the south
     // end (plan 2.15 m). The sketch draws 505 20 m wide; the LiDAR measures 14.4 m.
-    { sceneId: 'floor1-504', roomNumber: '504', label: 'Room 504', origin: [21.28, 14.8], rotationDeg: 0 },
+    // 1 Dec: each room then moved across its door wall so its wall face sits 0.2 m (one wall) from the
+    // corridor scan's face, both measured from LiDAR (docs/ghosting-analysis-2026-11-30.md, 1 Dec):
+    // 504 +0.46 m x, 503 −0.08 m y, 501 +0.175 m x, 502 −0.10 m x. 505 shares too little wall to measure.
+    { sceneId: 'floor1-504', roomNumber: '504', label: 'Room 504', origin: [21.74, 14.8], rotationDeg: 0 },
     { sceneId: 'floor1-505', roomNumber: '505', label: 'Room 505', origin: [16.24, 25.37], rotationDeg: 270 },
-    { sceneId: 'floor1-503', roomNumber: '503', label: 'Room 503', origin: [10.38, -29.22], rotationDeg: 0 },
-    { sceneId: 'floor1-501', roomNumber: '501', label: 'Room 501', origin: [9.69, 12.03], rotationDeg: 270 },
+    { sceneId: 'floor1-503', roomNumber: '503', label: 'Room 503', origin: [10.38, -29.3], rotationDeg: 0 },
+    { sceneId: 'floor1-501', roomNumber: '501', label: 'Room 501', origin: [9.865, 12.03], rotationDeg: 270 },
     // Not captured: 501's reconstruction moved one room north (same layout, door near the south end).
-    { sceneId: 'floor1-502', roomNumber: '502', label: 'Room 502 (approx., copy of 501)', origin: [9.69, -7.83], rotationDeg: 270 }
+    { sceneId: 'floor1-502', roomNumber: '502', label: 'Room 502 (approx., copy of 501)', origin: [9.59, -7.83], rotationDeg: 270 }
   ].map((s) => ({ published: FLOOR_1_ROOM_SCENES_LIVE.has(s.sceneId), ...s })),
   // Corridor scan (not a room): LiDAR x runs south along the corridor, z west→east is −plan x.
   corridorScan: { sceneId: 'floor1-corridor', label: 'Main Corridor', origin: [14.9, -1.42], rotationDeg: 90 }

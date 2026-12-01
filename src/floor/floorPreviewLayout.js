@@ -281,7 +281,17 @@ export function buildFloorPreviewLayout(model = FLOOR_1, scans = FLOOR_1_SCANS) 
     lights,
     colliders,
     embeddedScans: [
-      ...scans.map((s) => ({ sceneId: s.sceneId, roomId: s.roomId, origin: s.origin, rotationDeg: s.rotationDeg })),
+      ...scans.map((s) => ({
+        sceneId: s.sceneId,
+        roomId: s.roomId,
+        origin: s.origin,
+        rotationDeg: s.rotationDeg,
+        // The scan's measured walls on the plan and its door: the viewer hides splats outside the walls
+        // and, on an all-real floor, wraps them in a thin shell open at the door.
+        clip: s.scene.roomBounds
+          ? { rect: scanBoxToPlanRect(s, s.scene.roomBounds), ceilingY: s.scene.roomBounds.ceilingY, door: doorOf(s.roomId) }
+          : null
+      })),
       // The corridor scan is not a room; it is embedded whenever its asset is live.
       ...[FLOOR_1_ANNOTATIONS.corridorScan]
         .filter((c) => c && FLOOR_1_ROOM_SCENES_LIVE.has(c.sceneId))

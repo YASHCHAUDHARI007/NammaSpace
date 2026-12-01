@@ -169,10 +169,11 @@ async function loadFloorPreviewScene(sceneConfig, onProgress, signal, renderer) 
   // mesh in the scene, so one per scan multiplied the work (and the chunk downloads) by the scan count.
   let spark = null;
   let firstFrame = null;
+  let Spark = null;
   if (renderer && layout.embeddedScans?.length) {
-    const { SparkRenderer } = await import('@sparkjsdev/spark');
+    Spark = await import('@sparkjsdev/spark');
     firstFrame = new Promise((resolve) => {
-      spark = newSparkRenderer(SparkRenderer, renderer, undefined, resolve);
+      spark = newSparkRenderer(Spark.SparkRenderer, renderer, undefined, resolve);
     });
   }
   if (renderer) {
@@ -186,6 +187,7 @@ async function loadFloorPreviewScene(sceneConfig, onProgress, signal, renderer) 
           if (child.name?.startsWith('SplatMesh_')) {
             child.position.set(scan.origin[0], 0, scan.origin[1]);
             child.rotation.y = (-(scan.rotationDeg || 0) * Math.PI) / 180;
+            if (scan.clip) child.edits = [roomClipEdit(Spark, scan.clip)];
           }
         });
         embedded.push({ roomId: scan.roomId, result });
@@ -460,7 +462,25 @@ async function loadGaussianSplatScene(sceneConfig, onProgress, signal) {
   }
 }
 
-const SPARK_FILE_TYPES = { ksplat: 'ksplat', splat: 'splat', ply: 'ply', spz: 'spz', sog: 'pcsogszip', rad: 'rad' };
+// Splats a room scan keeps beyond its walls (seen through doors, floaters, the export margin, its wall
+// layer's outer half) would otherwise sit outside its shell, in the corridor or the next room. Must stay
+// below buildFloorPreview's ROOM_SHELL_OFFSET (5 cm).
+const ROOM_CLIP_MARGIN_M = 0.03;
+
+/** Mesh-scoped Spark edit that zeroes the opacity of every splat outside a room's plan box. */
+function roomClipEdit(Spark, { rect, ceilingY }) {
+  const box = new Spark.SplatEditSdf({ type: Spark.SplatEditSdfType.BOX, invert: true, opacity: 0 });
+  // World frame of the floor model = plan frame (x east, z = plan y south), floor at y = 0.
+  box.position.set((rect.minX + rect.maxX) / 2, ceilingY / 2, (rect.minY + rect.maxY) / 2);
+  box.scale.set(
+    (rect.maxX - rect.minX) / 2 + ROOM_CLIP_MARGIN_M,
+    ceilingY / 2 + ROOM_CLIP_MARGIN_M,
+    (rect.maxY - rect.minY) / 2 + ROOM_CLIP_MARGIN_M
+  );
+  return new Spark.SplatEdit({ rgbaBlendMode: Spark.SplatEditRgbaBlendMode.MULTIPLY, sdfs: [box] });
+}
+
+const SPARK_FILE_TYPES ={ ksplat: 'ksplat', splat: 'splat', ply: 'ply', spz: 'spz', sog: 'pcsogszip', rad: 'rad' };
 
 function splatFileType(sceneConfig) {
   if (sceneConfig.splatFormat) return SPARK_FILE_TYPES[sceneConfig.splatFormat] || sceneConfig.splatFormat;

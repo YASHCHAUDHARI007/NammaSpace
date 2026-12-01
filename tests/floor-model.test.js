@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { FLOOR_1 } from '../src/floor/floor1.js';
 import { FLOOR_1_SCANS } from '../src/floor/floor1.js';
 import { buildFloorPreviewLayout, furnishClassroom, roomFrame } from '../src/floor/floorPreviewLayout.js';
+import * as THREE from 'three';
+import { addRoomShell } from '../src/viewer/buildFloorPreview.js';
 import { FLOOR_PREVIEW_SCENE } from '../src/config/floorPreviewScene.js';
 import { CollisionSystem } from '../src/viewer/collision.js';
 import { validateSceneConfig } from '../src/viewer/sceneLoader.js';
@@ -53,4 +55,40 @@ test('floor model scene validates and is labelled a temporary preview', () => {
   assert.equal(FLOOR_PREVIEW_SCENE.isReconstructed, false);
   assert.equal(FLOOR_PREVIEW_SCENE.isPreview, true);
   assert.equal(furnishClassroom(FLOOR_1.rooms[0], FLOOR_1.doors[0]).roomId, 'room-501');
+});
+
+test('all-real floor: each room scan carries its measured walls and door for the clip and the shell', () => {
+  for (const scan of layout.embeddedScans.filter((s) => s.roomId !== 'corridor')) {
+    const room = FLOOR_1.rooms.find((r) => r.id === scan.roomId).rect;
+    const r = scan.clip.rect;
+    assert.ok(scan.clip.ceilingY > 2, `${scan.sceneId} has a ceiling`);
+    assert.equal(scan.clip.door.roomId, scan.roomId);
+    // Measured walls stay within 0.75 m of the sketched room (worst: 504's east wall, 0.57 m past it once
+    // registered to the corridor scan). They may sit well inside it: the sketch draws 505 20 m wide, LiDAR 14.4 m.
+    assert.ok(r.minX > room.minX - 0.75 && r.maxX < room.maxX + 0.75 && r.minY > room.minY - 0.75 && r.maxY < room.maxY + 0.75, scan.sceneId);
+  }
+});
+
+test('room shells close every wall but leave the doorway open', () => {
+  for (const scan of layout.embeddedScans.filter((s) => s.clip)) {
+    const group = new THREE.Group();
+    addRoomShell(group, scan.clip, new THREE.MeshBasicMaterial());
+    const { door } = scan.clip;
+    // Does any piece cover plan point (x, y) at height h?
+    const covers = (x, y, h) => group.children.some((m) => {
+      const p = m.geometry.parameters;
+      return Math.abs(m.position.x - x) <= p.width / 2 + 0.03 && Math.abs(m.position.z - y) <= p.depth / 2 + 0.03 && Math.abs(m.position.y - h) <= p.height / 2;
+    });
+    // The point on the shell's door side, level with the door: open at 1 m, closed above the lintel.
+    const r = scan.clip.rect;
+    const at = { N: r.minY - 0.05, S: r.maxY + 0.05, W: r.minX - 0.05, E: r.maxX + 0.05 }[door.side];
+    const [x, y] = door.side === 'N' || door.side === 'S' ? [door.center[0], at] : [at, door.center[1]];
+    assert.ok(!covers(x, y, 1.0), `${scan.sceneId} doorway is open`);
+    assert.ok(covers(x, y, 3.0), `${scan.sceneId} lintel closes above the door`);
+    // Halfway along the opposite wall is closed.
+    const opp = { N: 'S', S: 'N', W: 'E', E: 'W' }[door.side];
+    const at2 = { N: r.minY - 0.05, S: r.maxY + 0.05, W: r.minX - 0.05, E: r.maxX + 0.05 }[opp];
+    const [x2, y2] = opp === 'N' || opp === 'S' ? [(r.minX + r.maxX) / 2, at2] : [at2, (r.minY + r.maxY) / 2];
+    assert.ok(covers(x2, y2, 1.0), `${scan.sceneId} far wall is closed`);
+  }
 });

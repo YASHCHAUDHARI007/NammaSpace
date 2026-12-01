@@ -34,7 +34,43 @@ const MATERIALS = () => ({
   sign: null
 });
 
-const yawFor = ([fx, fy]) => Math.atan2(fx, fy); // rotation.y that turns local +z towards (fx, fy)
+// Room shells on an all-real floor. The offset must stay above sceneLoader's ROOM_CLIP_MARGIN_M, so
+// no room splat is left on the outside of its shell; the height passes the highest scanned ceiling.
+export const ROOM_SHELL_OFFSET = 0.05;
+const SHELL_THICKNESS = 0.04;
+const SHELL_HEIGHT = 3.6;
+const SHELL_DOOR_MARGIN = 0.25; // per side: the scan's door can sit this far from the plan's along the wall
+
+/** Four thin walls ROOM_SHELL_OFFSET outside a room's measured walls, with its doorway left open. */
+export function addRoomShell(root, { rect: r, door }, material) {
+  const o = ROOM_SHELL_OFFSET;
+  const sides = [
+    ['N', 0, r.minY - o, r.minX - o, r.maxX + o],
+    ['S', 0, r.maxY + o, r.minX - o, r.maxX + o],
+    ['W', 1, r.minX - o, r.minY - o, r.maxY + o],
+    ['E', 1, r.maxX + o, r.minY - o, r.maxY + o]
+  ];
+  for (const [side, along, at, lo, hi] of sides) {
+    // A piece of this side from a to b along it, between heights y0 and y1.
+    const piece = (a, b, y0, y1) => {
+      if (b - a < 0.02) return;
+      const [x, z] = along === 0 ? [(a + b) / 2, at] : [at, (a + b) / 2];
+      const [w, d] = along === 0 ? [b - a, SHELL_THICKNESS] : [SHELL_THICKNESS, b - a];
+      root.add(box(w, y1 - y0, d, material, x, (y0 + y1) / 2, z));
+    };
+    if (door.side !== side) {
+      piece(lo, hi, 0, SHELL_HEIGHT);
+      continue;
+    }
+    const c = door.center[along];
+    const hw = door.width / 2 + SHELL_DOOR_MARGIN;
+    piece(lo, c - hw, 0, SHELL_HEIGHT);
+    piece(c + hw, hi, 0, SHELL_HEIGHT);
+    piece(c - hw, c + hw, DOOR_HEIGHT, SHELL_HEIGHT);
+  }
+}
+
+const yawFor =([fx, fy]) => Math.atan2(fx, fy); // rotation.y that turns local +z towards (fx, fy)
 
 function box(w, h, d, material, x, y, z, yaw = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -140,6 +176,16 @@ export function buildFloorPreview(layout, { loadedScanRoomIds = new Set() } = {}
     const len = Math.hypot(dx, dy);
     if (len < 0.02) continue;
     add(box(len + WALL_THICKNESS, CEILING_HEIGHT, WALL_THICKNESS, M.wall, (w.a[0] + w.b[0]) / 2, CEILING_HEIGHT / 2, (w.a[1] + w.b[1]) / 2, -Math.atan2(dy, dx)));
+  }
+
+  // All-real floor: splat walls are not opaque at grazing angles, so scans show through each other
+  // (rooms seen from the corridor, a room's back-facing wall splats as coloured smears). Wrap each
+  // room scan in a thin shell just outside its measured walls, open at its door. The rooms are
+  // registered a wall's thickness from the corridor scan, so the shell sits between the two faces.
+  if (realFloor) {
+    for (const scan of layout.embeddedScans) {
+      if (scan.clip?.door && loadedScanRoomIds.has(scan.roomId)) addRoomShell(root, scan.clip, M.wall);
+    }
   }
 
   // Doorways: lintel above the opening, dark frame, and a room sign on the corridor side.

@@ -334,3 +334,48 @@ All of this is under `floor1/analysis/drift-2026-11-30/` on `nst-n6`.
 6. **Refine poses later.** For the corridor and Room 501, try COLMAP bundle adjustment seeded with the ARKit poses, or gsplat `--pose_opt`. The measured drift suggests a few centimetres to gain, mostly at the corridor's far end.
 
 The frozen contiguous evaluation set from step 1 of the earlier list still needs a small change to how the dataset splits frames. Until then, compare runs on the same every-25th split.
+
+## 1 December 2026: the remaining ghosting on the whole floor was the scans showing through each other
+
+After the depth and pose fixes shipped, most of the ghosting still visible in the "Floor 1 (whole floor)" view came from compositing, not from the models. Two checks showed this:
+- **The ghosting depends on the scans around it.** Loading the corridor scan alone, or hiding Room 502, removed the blue smear on the corridor wall at the corridor start.
+- **LoD is not involved.** Changing Spark's `lodRenderScale` and `lodSplatScale` at a fixed camera made no visible difference.
+
+**Cause.** Each scan is placed on the floor plan by matching its door to the sketched plan, and the sketch is not to scale: it draws Room 505 20 m wide, while LiDAR measures 14.4 m. Once every space is a real scan, the floor view draws no walls. Splat walls are not opaque at grazing angles, so:
+- rooms showed through the corridor walls;
+- a room's own wall, seen from behind, showed as a coloured smear;
+- where scans overlapped, as at Room 504, the room's blue panels covered the corridor wall.
+
+**Measurement.** `scripts/training/register-scans-to-corridor.py` compares the two LiDAR clouds along each room's door wall, in 1 m stretches with the doorway skipped. The room sees one face of the wall and the corridor scan the other, so the gap between them should be one wall thickness. Results are in [room-registration-2026-12-01.json](evidence/ghosting-2026-11-30/room-registration-2026-12-01.json).
+
+| Room | Gap before (median) | Room moved across the wall | Gap after |
+| --- | ---: | --- | ---: |
+| 504 | −0.26 m (overlapping) | +0.46 m east | 0.10 m |
+| 501 | 0.38 m | +0.175 m east | 0.14 m |
+| 503 | 0.12 m | 0.08 m north | 0.20 m |
+| 502 (copy of 501) | 0.10 m | 0.10 m west | 0.20 m |
+| 505 | not measurable: the corridor reaches only its door | unchanged | — |
+
+The target gap is 0.20 m. The face finder is noisy, because posters, cabinets and desks near a wall make false faces; the 10th–90th percentile spread is in the JSON. Before these moves, the corridor scan sat 0 m off the plan near 502, 0.2 m off near 501 and 0.45 m off near 504.
+
+A single rotation and shift of the corridor placement could not explain this. The best fit implied a 2.8 cm wall, which is physically impossible, so the sketch rather than the corridor scan is wrong. Registering through the doorways was tried first: the scans saw only 0–800 points of each other through each door, too few to register on.
+
+**Fix in the viewer.** In `src/floor/floor1.js`, the room placements are moved by the amounts in the table above, along the room's door-wall axis only. On the whole floor:
+- each room scan's splats are clipped to its own measured walls plus 3 cm, using a mesh-scoped Spark `SplatEdit` box;
+- each room is wrapped in a thin wall-coloured shell 5 cm outside those walls, open at its door.
+
+The shell sits between the room's wall face and the corridor's, so neither scan shows through the other except at the door. Room labels behind walls are now hidden by the shells, as they were by the drawn walls before every room was scanned.
+
+![The same three cameras before and after: corridor start, the view toward 502, and the corridor wall by 504](evidence/ghosting-2026-11-30/compositing-before-after.jpg)
+
+**Checks.**
+- **Doors.** All five doors were viewed from the corridor looking in and from inside looking out. Each opening is clear, with no shell strip across it. The views were taken at low resolution, so a thin strip at an edge could still be missed.
+- **Collisions.** A room's own wall colliders come from its scan and move with it, so no wall can be walked through. Inside 501, the sketch's wall now stops the visitor about 0.3 m short of the visible wall, up from 0.14 m.
+- **Frame rate.** At the corridor start, after the chunks had loaded, the dev build ran at 8.5 fps before the change and 13.0 fps after it. Zero-opacity splats are skipped, and the shells cut overdraw.
+- **Tests.** 35 tests pass. A synthetic self-check covers the registration tool.
+
+**Still to do.**
+- **Along-wall placement.** It is still door-matched, which is accurate to about ±0.2 m. Shell openings are 0.25 m wider than the door on each side to allow for that.
+- **Collision walls.** They still follow the sketch, not the scans.
+- **Room 505.** Its placement is unverified.
+- **Model softness.** It remains where the models are soft off their capture paths: Room 501's dark, over-exposed and people frames, and the corridor's near-wall views. Retraining 501 on cleaned frames, and using video frames with LiDAR depth, are the next steps there.

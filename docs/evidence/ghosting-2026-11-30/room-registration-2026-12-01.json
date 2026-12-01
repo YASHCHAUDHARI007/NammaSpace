@@ -1,0 +1,86 @@
+{
+ "floor1-504": {
+  "stretches": 11,
+  "moved": true,
+  "axis": "x",
+  "move_m": 0.46,
+  "origin": [
+   21.74,
+   14.8
+  ],
+  "gap_before_m": {
+   "median": -0.26,
+   "p10": -0.53,
+   "p90": 0.03
+  },
+  "gap_after_m": {
+   "median": 0.1,
+   "p10": -0.07,
+   "p90": 0.2
+  }
+ },
+ "floor1-505": {
+  "stretches": 0,
+  "moved": false
+ },
+ "floor1-503": {
+  "stretches": 7,
+  "moved": true,
+  "axis": "y",
+  "move_m": -0.08,
+  "origin": [
+   10.38,
+   -29.3
+  ],
+  "gap_before_m": {
+   "median": 0.12,
+   "p10": -0.014,
+   "p90": 0.168
+  },
+  "gap_after_m": {
+   "median": 0.2,
+   "p10": 0.066,
+   "p90": 0.248
+  }
+ },
+ "floor1-501": {
+  "stretches": 18,
+  "moved": true,
+  "axis": "x",
+  "move_m": 0.175,
+  "origin": [
+   9.865,
+   12.03
+  ],
+  "gap_before_m": {
+   "median": 0.375,
+   "p10": 0.207,
+   "p90": 0.512
+  },
+  "gap_after_m": {
+   "median": 0.14,
+   "p10": -0.006,
+   "p90": 0.393
+  }
+ },
+ "floor1-502": {
+  "stretches": 17,
+  "moved": true,
+  "axis": "x",
+  "move_m": -0.1,
+  "origin": [
+   9.59,
+   -7.83
+  ],
+  "gap_before_m": {
+   "median": 0.1,
+   "p10": 0.046,
+   "p90": 0.416
+  },
+  "gap_after_m": {
+   "median": 0.2,
+   "p10": 0.146,
+   "p90": 0.516
+  }
+ }
+}
