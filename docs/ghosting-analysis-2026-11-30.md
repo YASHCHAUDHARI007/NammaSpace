@@ -368,6 +368,8 @@ The shell sits between the room's wall face and the corridor's, so neither scan 
 
 ![The same three cameras before and after: corridor start, the view toward 502, and the corridor wall by 504](evidence/ghosting-2026-11-30/compositing-before-after.jpg)
 
+**Room 504's back wall.** The clip box comes from each scene's `roomBounds`, and for 504 the north side, behind the stage, was 0.71 m short. The fused LiDAR keeps only points within 4 m of the phone and never reached that wall, so it gave −6.58. Polycam's RoomPlan puts the wall at −7.29, and the shipped 504i splats at −7.25. With the short bound, the clip removed the wall and the flat shell showed instead. The bound is now −7.29. Every other side of every room agrees with RoomPlan to within 0.15 m.
+
 **Checks.**
 - **Doors.** All five doors were viewed from the corridor looking in and from inside looking out. Each opening is clear, with no shell strip across it. The views were taken at low resolution, so a thin strip at an edge could still be missed.
 - **Collisions.** A room's own wall colliders come from its scan and move with it, so no wall can be walked through. Inside 501, the sketch's wall now stops the visitor about 0.3 m short of the visible wall, up from 0.14 m.

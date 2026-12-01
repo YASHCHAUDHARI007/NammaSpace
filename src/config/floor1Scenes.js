@@ -76,8 +76,10 @@ export const ROOM_504_SCENE = room({
   id: 'floor1-504',
   number: '504',
   name: 'Room 504',
-  size: '8.8m × 13.7m × 3.4m',
-  bounds: { minX: -4.45, maxX: 4.36, minZ: -6.58, maxZ: 7.14, ceilingY: 3.43 },
+  size: '8.8m × 14.4m × 3.4m',
+  // minZ is the wall behind the stage from Polycam's RoomPlan (−7.29; the 504i splats put it at −7.25).
+  // The fused LiDAR never reached it (points are cut at 4 m from the phone) and gave −6.58.
+  bounds: { minX: -4.45, maxX: 4.36, minZ: -7.29, maxZ: 7.14, ceilingY: 3.43 },
   spawn: { position: [-3.2, H, 5.08], yaw: -Math.PI / 2, pitch: -0.08 },
   door: [-4.45, 5.08],
   description: 'Classroom with a raised dais by the door, three aisles between the desk columns and stepped seating at the back.'
